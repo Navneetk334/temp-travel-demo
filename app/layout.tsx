@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import GoogleAnalytics from "@/components/shared/google-analytics";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -16,6 +17,9 @@ export const metadata: Metadata = {
   description:
     "TEMP TRAVEL CAR RENTALS PVT LTD provides premium Corporate Employee Transportation, Airport Transfers, Outstation Cabs, and custom tour packages.",
   metadataBase: new URL("https://www.temptravel.co.in"),
+  verification: process.env.NEXT_PUBLIC_GSC_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION }
+    : undefined,
   alternates: {
     canonical: "https://www.temptravel.co.in",
   },
@@ -65,6 +69,7 @@ export default function RootLayout({
         className={`${outfit.variable} font-sans antialiased min-h-screen bg-background text-foreground`}
       >
         {children}
+        <GoogleAnalytics />
         <Analytics />
       </body>
     </html>

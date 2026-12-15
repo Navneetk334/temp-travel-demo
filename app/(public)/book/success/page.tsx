@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { getSEOMetadata } from "@/lib/seo";
+import BookingConfirmationTracker from "@/components/shared/booking-confirmation-tracker";
 import { CheckCircle2, Calendar, ShieldCheck, PhoneCall, FileText } from "lucide-react";
 
 export const metadata = getSEOMetadata({
@@ -22,6 +23,7 @@ export default async function PaymentSuccessPage({ searchParams }: PageProps) {
 
   return (
     <div className="bg-background min-h-[80vh] text-slate-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <BookingConfirmationTracker bookingNumber={bookingNumber} />
       <div className="max-w-xl w-full glassmorphism rounded-2xl border border-green-500/20 shadow-2xl p-8 space-y-6 text-center">
         
         {/* Banner icon */}

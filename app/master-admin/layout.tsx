@@ -18,6 +18,7 @@ import {
   X,
   Sparkles,
   Activity,
+  BarChart3,
   ChevronRight,
   UserCheck,
   Settings,
@@ -251,6 +252,7 @@ export default function MasterAdminLayout({
     { name: "Office Staff", href: "/master-admin/office-staff", icon: Briefcase },
     { name: "Billing & Ledger", href: "/master-admin/billing-ledger", icon: CreditCard },
     { name: "SEO & Growth", href: "/master-admin/seo-growth", icon: Globe },
+    { name: "SEO Analytics", href: "/master-admin/seo-analytics", icon: BarChart3 },
     { name: "Locations SEO", href: "/master-admin/locations", icon: MapPin },
     {
       name: "Blog CMS",

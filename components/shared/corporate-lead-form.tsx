@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { ChevronRight, ChevronDown, CheckCircle2, AlertCircle, Loader2, Building2, User, Mail, Phone, Users, MapPin, Clock } from "lucide-react";
 import LocationInput from "@/components/shared/location-input";
+import { trackConversionEvent } from "@/lib/analytics";
 
 interface CorporateLeadFormProps {
   cityFormatted: string;
@@ -153,6 +154,14 @@ export default function CorporateLeadForm({ cityFormatted, defaultServiceType }:
       }
 
       setSuccess(true);
+      trackConversionEvent("corporate_quote_request", {
+        form_type: "city_corporate_lead",
+        city: cityFormatted,
+      });
+      trackConversionEvent("form_submission", {
+        form_type: "city_corporate_lead",
+        city: cityFormatted,
+      });
       setFormData({
         companyName: "",
         contactName: "",

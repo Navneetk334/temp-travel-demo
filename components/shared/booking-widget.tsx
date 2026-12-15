@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { trackConversionEvent } from "@/lib/analytics";
 import {
   Building2,
   Clock,
@@ -992,6 +993,22 @@ function normalizeVehicleClass(cls?: string): string {
       setSuccess(true);
       const generatedRef = data.bookingNumber || `TT-${Date.now().toString().slice(-6)}`;
       setBookingRef(generatedRef);
+
+      trackConversionEvent("form_submission", { form_type: `booking_widget_${activeTab}` });
+      trackConversionEvent("booking_form_submit", {
+        form_type: `booking_widget_${activeTab}`,
+        booking_ref: generatedRef,
+      });
+      if (activeTab === "corporate") {
+        trackConversionEvent("corporate_quote_request", { form_type: "booking_widget_corporate" });
+      } else if (activeTab === "tours") {
+        trackConversionEvent("tour_enquiry_submit", { form_type: "booking_widget_tours" });
+      } else {
+        trackConversionEvent("rental_enquiry_submit", {
+          form_type: "booking_widget_rental",
+          trip_type: activeTab,
+        });
+      }
 
       // Persist lead to local CRM storage
       try {

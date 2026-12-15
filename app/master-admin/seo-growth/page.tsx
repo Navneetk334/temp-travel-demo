@@ -122,6 +122,13 @@ export default function MasterSEOGrowthPage() {
 
         <div className="flex items-center gap-3">
           <Link
+            href="/master-admin/seo-analytics"
+            className="flex items-center gap-2 bg-surface border border-border hover:border-amber-400/50 text-slate-100 px-4 py-2 rounded-xl text-xs font-bold transition-all"
+          >
+            <TrendingUp className="w-4 h-4 text-amber-400" />
+            <span>SEO Analytics &amp; Leads</span>
+          </Link>
+          <Link
             href="/master-admin/blog"
             className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 px-4 py-2 rounded-xl text-xs font-black tracking-wider uppercase transition-all shadow-lg shadow-amber-500/20"
           >
@@ -138,17 +145,17 @@ export default function MasterSEOGrowthPage() {
             <span className="text-xs text-slate-400 font-bold uppercase">Google Rating</span>
             <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
           </div>
-          <div className="text-3xl font-black text-slate-50 font-mono">4.9 / 5.0</div>
-          <div className="text-[11px] text-emerald-400 mt-1">Synced across 120+ Verified Reviews</div>
+          <div className="text-3xl font-black text-slate-50 font-mono">5.0 / 5.0</div>
+          <div className="text-[11px] text-emerald-400 mt-1">Verified GBP (ChIJ5Zoykd0bDTkRc8tFlL_O6rY)</div>
         </div>
 
         <div className="bg-surface/80 backdrop-blur-xl border border-blue-500/30 rounded-2xl p-6 shadow-xl">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-xs text-slate-400 font-bold uppercase">Monthly Search Impressions</span>
+            <span className="text-xs text-slate-400 font-bold uppercase">Search Console</span>
             <Search className="w-5 h-5 text-blue-400" />
           </div>
-          <div className="text-3xl font-black text-slate-50 font-mono">67.3K</div>
-          <div className="text-[11px] text-blue-400 mt-1">Organic Search & Maps Views</div>
+          <div className="text-xl font-black text-slate-200 font-mono">Setup Pending</div>
+          <div className="text-[11px] text-blue-400 mt-1">Connect GSC in SEO Analytics</div>
         </div>
 
         <div className="bg-surface/80 backdrop-blur-xl border border-purple-500/30 rounded-2xl p-6 shadow-xl">

@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { trackConversionEvent, ConversionEventName } from "@/lib/analytics";
 
 interface TrackedCtaLinkProps {
   href: string;
@@ -21,10 +22,16 @@ export default function TrackedCtaLink({
   children,
 }: TrackedCtaLinkProps) {
   const handleClick = () => {
-    if (typeof window !== "undefined") {
+    if (href.startsWith("tel:")) {
+      trackConversionEvent("phone_click", { cta_location: label });
+    } else if (href.startsWith("mailto:")) {
+      trackConversionEvent("email_click", { cta_location: label });
+    } else if (href.startsWith("https://wa.me")) {
+      trackConversionEvent("whatsapp_click", { cta_location: label });
+    } else if (typeof window !== "undefined") {
       const w = window as any;
       if (typeof w.gtag === "function") {
-        w.gtag("event", eventName, {
+        w.gtag("event", eventName as ConversionEventName, {
           event_category: "service_landing_cta",
           event_label: label,
         });

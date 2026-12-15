@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ChevronRight, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { trackConversionEvent } from "@/lib/analytics";
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -77,6 +78,8 @@ export default function ContactForm() {
       }
 
       setSuccess(true);
+      trackConversionEvent("contact_form_submit", { form_type: "contact_form" });
+      trackConversionEvent("form_submission", { form_type: "contact_form" });
       try {
         const leadRecord = {
           id: data.id || `contact_${Date.now()}`,

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import LocationInput from "@/components/shared/location-input";
+import { trackConversionEvent } from "@/lib/analytics";
 
 interface TourInquiryFormProps {
   tourId: string;
@@ -62,6 +63,13 @@ export default function TourInquiryForm({ tourId }: TourInquiryFormProps) {
       }
 
       setSuccess(true);
+      trackConversionEvent("tour_enquiry_submit", {
+        form_type: "tour_inquiry_form",
+        trip_type: tourId,
+      });
+      trackConversionEvent("form_submission", {
+        form_type: "tour_inquiry_form",
+      });
       setFormData({
         name: "",
         email: "",

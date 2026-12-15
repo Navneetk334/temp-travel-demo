@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { User, Mail, Phone, Calendar, Clock, ArrowRight, CheckCircle2, AlertCircle, ShieldCheck } from "lucide-react";
 import LocationInput from "./location-input";
+import { trackConversionEvent } from "@/lib/analytics";
 
 interface VehicleInquiryFormProps {
   vehicleId: string;
@@ -94,6 +95,13 @@ export default function VehicleInquiryForm({
       }
 
       setSuccess(true);
+      trackConversionEvent("rental_enquiry_submit", {
+        form_type: "vehicle_inquiry_form",
+        trip_type: categoryName,
+      });
+      trackConversionEvent("form_submission", {
+        form_type: "vehicle_inquiry_form",
+      });
       setFormData({
         customerName: "",
         email: "",

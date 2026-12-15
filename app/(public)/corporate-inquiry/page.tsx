@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Building2, User, Mail, Phone, Users, MapPin, Layers, Send, CheckCircle2 } from "lucide-react";
 import LocationInput from "@/components/shared/location-input";
+import { trackConversionEvent } from "@/lib/analytics";
 
 function timeToMinutes(hourStr: string, minStr: string, ampm: string): number {
   let hour = parseInt(hourStr, 10);
@@ -139,6 +140,13 @@ export default function CorporateInquiryPage() {
         }
 
         setSuccess(true);
+        trackConversionEvent("corporate_quote_request", {
+          form_type: "corporate_inquiry_page",
+          trip_type: formData.serviceType,
+        });
+        trackConversionEvent("form_submission", {
+          form_type: "corporate_inquiry_page",
+        });
         setFormData({
           companyName: "",
           contactName: "",

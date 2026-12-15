@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Car, MapPin, Phone, Mail, Award } from "lucide-react";
+import { trackConversionEvent } from "@/lib/analytics";
 
 export default function Footer() {
   const pathname = usePathname();
@@ -110,11 +111,23 @@ export default function Footer() {
             </li>
             <li className="flex gap-2 items-center">
               <Phone className="w-4 h-4 text-accent shrink-0" />
-              <a href="tel:+917011729639" className="text-muted-foreground hover:underline font-bold">+91 70117 29639</a>
+              <a
+                href="tel:+917011729639"
+                onClick={() => trackConversionEvent("phone_click", { cta_location: "footer" })}
+                className="text-muted-foreground hover:underline font-bold"
+              >
+                +91 70117 29639
+              </a>
             </li>
             <li className="flex gap-2 items-center">
               <Mail className="w-4 h-4 text-accent shrink-0" />
-              <a href="mailto:sales@temptravel.co.in" className="text-muted-foreground hover:underline">sales@temptravel.co.in</a>
+              <a
+                href="mailto:sales@temptravel.co.in"
+                onClick={() => trackConversionEvent("email_click", { cta_location: "footer" })}
+                className="text-muted-foreground hover:underline"
+              >
+                sales@temptravel.co.in
+              </a>
             </li>
           </ul>
         </div>
