@@ -4,6 +4,7 @@ import Breadcrumbs from "@/components/shared/breadcrumbs";
 import { JsonLd } from "@/components/shared/json-ld";
 import Link from "next/link";
 import Image from "next/image";
+import { DEFAULT_SERVICE_PAGES } from "@/lib/service-pages";
 import { 
   Building2, 
   Clock, 
@@ -67,8 +68,8 @@ export default function ServicesPage() {
       badge: "ISO 9001 COMPLIANT",
       description: "End-to-end employee transit roster planning, executive rides, and custom logistics solutions for enterprise clients.",
       features: ["24/7 Command Center support", "ISO 9001:2015 compliant fleet", "Automated monthly invoice audits"],
-      ctaText: "Setup Corporate Account",
-      ctaLink: "/corporate-inquiry"
+      ctaText: "Explore Corporate Mobility",
+      ctaLink: "/services/corporate-transportation"
     },
     {
       id: "2",
@@ -81,8 +82,8 @@ export default function ServicesPage() {
       badge: "24/7 SHIFT DISPATCH",
       description: "Optimized route planning, bulk shift schedules, and safety-audited cab operations for individual and corporate staff commutes.",
       features: ["Real-time GPS tracking logs", "Late-night security escort protocols", "Roster optimization & fuel savings"],
-      ctaText: "Book Pickup & Drop",
-      ctaLink: "/#book-widget?tab=pickup_drop"
+      ctaText: "Explore Pickup & Drop",
+      ctaLink: "/services/employee-pickup-drop"
     },
     {
       id: "3",
@@ -95,8 +96,8 @@ export default function ServicesPage() {
       badge: "FLIGHT SYNCED",
       description: "Timely airport pick-ups and drops at major metropolitan terminals with flight delay monitoring systems.",
       features: ["Complimentary flight tracking adjust", "Paging/meet-and-greet on request", "Fixed, transparent pricing models"],
-      ctaText: "Book Airport Transfer",
-      ctaLink: "/#book-widget?tab=pickup_drop"
+      ctaText: "Explore Airport Transfers",
+      ctaLink: "/services/airport-transfers"
     },
     {
       id: "4",
@@ -109,8 +110,8 @@ export default function ServicesPage() {
       badge: "HOURLY SLABS",
       description: "Chauffeur-driven local hourly packages (e.g. 8 Hrs / 80 Kms) for city shopping, business meetings, and event travels.",
       features: ["Choose hatchbacks, sedans, or SUVs", "Professional driver navigations", "Flexible extra hour/km billing"],
-      ctaText: "Rent Local Cab",
-      ctaLink: "/#book-widget?tab=local"
+      ctaText: "Explore Local Rentals",
+      ctaLink: "/services/local-car-rentals"
     },
     {
       id: "5",
@@ -123,8 +124,8 @@ export default function ServicesPage() {
       badge: "STATE PERMIT INCLUDED",
       description: "Comfortable commercial vehicles with outstation licenses for intercity business trips, family trips, and weekend getaways.",
       features: ["One-way and round-trip routes", "Verified highway-trained drivers", "Toll/permit inclusive options"],
-      ctaText: "Book Outstation Trip",
-      ctaLink: "/#book-widget?tab=outstation"
+      ctaText: "Explore Outstation Cabs",
+      ctaLink: "/services/outstation-car-rentals"
     },
     {
       id: "6",
@@ -137,8 +138,8 @@ export default function ServicesPage() {
       badge: "CURATED TOURS",
       description: "Curated domestic holiday itineraries covering hill stations, beaches, heritage spots, and pilgrimage trails across India.",
       features: ["Includes transport, stay, and breakfast", "Flexible itinerary alterations", "Local sightseeing guides included"],
-      ctaText: "Browse Domestic Packages",
-      ctaLink: "/tours?category=domestic"
+      ctaText: "Explore Domestic Tours",
+      ctaLink: "/tours/domestic-tour-packages"
     },
     {
       id: "7",
@@ -151,8 +152,8 @@ export default function ServicesPage() {
       badge: "FLIGHTS & HOTELS",
       description: "Premium international tour itineraries covering popular destinations with flights, luxury hotels, and local ground transfers.",
       features: ["Visa and insurance documentation assist", "Handpicked 4-star and 5-star hotels", "Bilingual tour guides"],
-      ctaText: "Browse International Packages",
-      ctaLink: "/tours?category=international"
+      ctaText: "Explore International Tours",
+      ctaLink: "/tours/international-tour-packages"
     },
     {
       id: "8",
@@ -165,8 +166,8 @@ export default function ServicesPage() {
       badge: "BESPOKE FLEET",
       description: "Tailor-made itineraries, VIP event fleets, and bespoke transport packages designed to meet your specific travel ideas.",
       features: ["Dedicated tour desk counselor", "Custom hotel and transport configs", "Group travel and bus coach hires"],
-      ctaText: "Discuss Your Plan",
-      ctaLink: "/contact"
+      ctaText: "Explore Custom Packages",
+      ctaLink: "/tours/customized-travel-packages"
     }
   ];
 
@@ -269,6 +270,37 @@ export default function ServicesPage() {
               </div>
             );
           })}
+        </section>
+
+        {/* Specialized Services Directory */}
+        <section className="pb-20 px-4 sm:px-8 lg:px-12 xl:px-16 max-w-[1750px] mx-auto space-y-6">
+          <div className="border-t border-border pt-12 space-y-2">
+            <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+              Dedicated Service Guides
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-50">
+              All Specialized Mobility &amp; Tour Services
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {DEFAULT_SERVICE_PAGES.filter((p) => p.published).map((sp) => (
+              <Link
+                key={`${sp.routePrefix}-${sp.slug}`}
+                href={`${sp.routePrefix}/${sp.slug}`}
+                className="bg-surface/60 border border-border hover:border-amber-400/50 rounded-2xl p-4 space-y-1.5 transition-all group"
+              >
+                <div className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                  {sp.badge}
+                </div>
+                <h3 className="text-sm font-bold text-slate-100 group-hover:text-amber-400 transition-colors flex items-center justify-between gap-2">
+                  <span>{sp.title}</span>
+                  <ArrowUpRight className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-amber-400" />
+                </h3>
+                <p className="text-xs text-slate-400 line-clamp-2">{sp.subtitle}</p>
+              </Link>
+            ))}
+          </div>
         </section>
       </div>
     </>

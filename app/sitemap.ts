@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import prisma from "@/lib/prisma";
 import { CITIES_DATA } from "@/lib/cities-data";
 import { DEFAULT_BLOG_POSTS } from "@/lib/default-blogs";
+import { getMergedServicePages } from "@/lib/service-pages-server";
 import { SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -85,6 +86,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   });
 
-  return [...staticRoutes, ...cityRoutes, ...tourRoutes, ...Array.from(blogMap.values())];
+  // Published & indexable Service / Tour SEO landing pages
+  let serviceSeoRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const servicePages = await getMergedServicePages();
+    serviceSeoRoutes = servicePages
+      .filter((p) => p.published && !p.noIndex)
+      .map((p) => ({
+        url: p.canonicalUrl || `${baseUrl}${p.routePrefix}/${p.slug}`,
+        lastModified: new Date(),
+        changeFrequency: "weekly" as const,
+        priority: 0.9,
+      }));
+  } catch (error) {
+    console.error("Sitemap: Failed to load service SEO pages", error);
+  }
+
+  return [...staticRoutes, ...serviceSeoRoutes, ...cityRoutes, ...tourRoutes, ...Array.from(blogMap.values())];
 }
 
