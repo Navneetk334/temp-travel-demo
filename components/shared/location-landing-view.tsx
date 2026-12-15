@@ -236,12 +236,19 @@ export default function LocationLandingView({
               </p>
               {location.localContactDetails?.address ? (
                 <div className="pt-3 border-t border-border text-xs text-slate-300 space-y-1">
-                  <div className="font-bold text-amber-400 uppercase tracking-wider">Verified Local Office</div>
+                  <div className="font-bold text-amber-400 uppercase tracking-wider">Verified Head Office</div>
                   <div>{location.localContactDetails.address}</div>
                 </div>
               ) : (
-                <div className="pt-3 border-t border-border text-xs text-slate-400">
-                  Centrally coordinated via our 24/7 New Delhi Corporate Desk (+91 70117 29639 | sales@temptravel.co.in).
+                <div className="pt-3 border-t border-border text-xs text-slate-400 space-y-1">
+                  <div className="font-bold text-amber-400 uppercase tracking-wider">
+                    {location.coverageStatus === "VERIFIED_PARTNER"
+                      ? "Verified Local Fleet Partner Fulfilment"
+                      : "Central Dispatch Coordination"}
+                  </div>
+                  <div>
+                    Bookings in {location.city} are coordinated centrally by TEMP TRAVEL CAR RENTALS PVT LTD (New Delhi HQ: +91 70117 29639 | sales@temptravel.co.in) and fulfilled through verified local fleet partners, subject to advance vehicle availability confirmation.
+                  </div>
                 </div>
               )}
             </div>

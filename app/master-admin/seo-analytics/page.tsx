@@ -328,7 +328,7 @@ export default function MasterSeoAnalyticsPage() {
             <ul className="list-disc pl-4 space-y-1.5 text-slate-300">
               <li>Review and approve pending PAN-India partner locations in <Link href="/master-admin/locations" className="text-amber-400 underline">Locations SEO</Link>.</li>
               <li>Begin publishing Week 1–6 commercial articles from the <Link href="/master-admin/blog" className="text-amber-400 underline">90-Day Editorial Calendar</Link> (2/week).</li>
-              <li>Verify ISO 9001:2015 certificate details and reconcile historical stats on <code>/</code> and <code>/about</code>.</li>
+              <li>ISO certification is currently in process (no active ISO badge shown); reconcile historical client/trip counts with owner records.</li>
             </ul>
           </div>
         </div>

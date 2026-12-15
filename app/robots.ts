@@ -13,7 +13,6 @@ export default function robots(): MetadataRoute.Robots {
         "/login",
         "/register",
         "/forgot-password",
-        "/book/",
       ],
     },
     sitemap: "https://www.temptravel.co.in/sitemap.xml",

@@ -10,7 +10,7 @@ export default function AdminSettingsPage() {
     supportPhone: "+91 70117 29639",
     officeAddress: "Flat No C-102, Shanti Vihar, Lokhandwala Complex, Kandivali East, Mumbai, MH, 400101",
     seoTitle: "Temp Travel Car Rentals - Corporate Transportation & Cab Services",
-    seoDescription: "ISO 9001:2015 certified vehicle fleet providing corporate commutes and leisure tours.",
+    seoDescription: "Verified commercial vehicle fleet providing corporate commutes and leisure tours across India.",
   });
 
   const handleSave = (e: React.FormEvent) => {
