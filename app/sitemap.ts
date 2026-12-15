@@ -5,6 +5,7 @@ import { DEFAULT_BLOG_POSTS } from "@/lib/default-blogs";
 import { getMergedServicePages } from "@/lib/service-pages-server";
 import { isLocationIndexable } from "@/lib/locations-data";
 import { getMergedLocations } from "@/lib/locations-server";
+import { getAllBlogSeoExtensions } from "@/lib/blog-seo-extensions";
 import { SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -59,16 +60,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("Sitemap: Failed to load tours", error);
   }
 
-  // Published blog posts from DB + fallback default posts (deduplicated)
+  // Published blog posts from DB + fallback default posts (deduplicated, honoring noIndex & schedule)
   const blogMap = new Map<string, { url: string; lastModified: Date; changeFrequency: "monthly"; priority: number }>();
+  const blogExts = await getAllBlogSeoExtensions();
+  const now = new Date();
   try {
     const blogs = await prisma.blogPost.findMany({
-      where: { published: true },
+      where: {
+        published: true,
+        OR: [{ publishedAt: null }, { publishedAt: { lte: now } }],
+      },
       select: { slug: true, updatedAt: true },
     });
     blogs.forEach((blog) => {
+      const ext = blogExts[blog.slug];
+      if (ext?.noIndex) return;
       blogMap.set(blog.slug, {
-        url: `${baseUrl}/blog/${blog.slug}`,
+        url: ext?.canonicalUrl || `${baseUrl}/blog/${blog.slug}`,
         lastModified: blog.updatedAt,
         changeFrequency: "monthly" as const,
         priority: 0.7,
@@ -79,9 +87,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   DEFAULT_BLOG_POSTS.forEach((post) => {
+    const ext = blogExts[post.slug];
+    if (ext?.noIndex) return;
     if (!blogMap.has(post.slug)) {
       blogMap.set(post.slug, {
-        url: `${baseUrl}/blog/${post.slug}`,
+        url: ext?.canonicalUrl || `${baseUrl}/blog/${post.slug}`,
         lastModified: new Date(post.date || "2026-08-20"),
         changeFrequency: "monthly" as const,
         priority: 0.6,

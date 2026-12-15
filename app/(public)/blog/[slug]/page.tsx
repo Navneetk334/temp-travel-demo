@@ -5,6 +5,7 @@ import Breadcrumbs from "@/components/shared/breadcrumbs";
 import { JsonLd } from "@/components/shared/json-ld";
 import BlogArticleView from "@/components/shared/blog-article-view";
 import { DEFAULT_BLOG_POSTS } from "@/lib/default-blogs";
+import { getBlogSeoExtensionBySlug } from "@/lib/blog-seo-extensions";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -32,13 +33,21 @@ export async function generateMetadata({ params }: BlogPostPageProps) {
     };
   }
 
-  return getSEOMetadata({
+  const seoExt = await getBlogSeoExtensionBySlug(resolvedParams.slug);
+
+  const meta = getSEOMetadata({
     title: (post as any).seoTitle || post.title,
     description: (post as any).seoDescription || post.summary,
     path: `/blog/${post.slug}`,
     ogImage: (post as any).featuredImage || (post as any).coverImage || "/images/hero-car.png",
     keywords: (post as any).seoKeywords ? (post as any).seoKeywords.split(",") : (post as any).tags,
+    noIndex: Boolean(seoExt?.noIndex),
   });
+
+  if (seoExt?.canonicalUrl) {
+    meta.alternates = { canonical: seoExt.canonicalUrl };
+  }
+  return meta;
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
@@ -93,6 +102,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     relatedPosts = DEFAULT_BLOG_POSTS.filter((p) => p.slug !== resolvedParams.slug).slice(0, 2);
   }
 
+  const seoExt = await getBlogSeoExtensionBySlug(resolvedParams.slug);
+
   const blogPostingSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -102,7 +113,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     "dateModified": post?.updatedAt || post?.createdAt || "2026-08-20",
     "author": {
       "@type": "Person",
-      "name": (typeof post?.author === "object" ? post?.author?.name : post?.author) || "Temp Travel Editorial Team"
+      "name": seoExt?.authorName || (typeof post?.author === "object" ? post?.author?.name : post?.author) || "Temp Travel Editorial Team"
     },
     "publisher": {
       "@type": "Organization",
@@ -115,9 +126,25 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     "description": post?.summary || "Travel log from Temp Travel",
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": `https://www.temptravel.co.in/blog/${resolvedParams.slug}`
+      "@id": seoExt?.canonicalUrl || `https://www.temptravel.co.in/blog/${resolvedParams.slug}`
     }
   };
+
+  const faqSchema =
+    seoExt?.faqs && seoExt.faqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": seoExt.faqs.map((faq) => ({
+            "@type": "Question",
+            "name": faq.question,
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": faq.answer,
+            },
+          })),
+        }
+      : null;
 
   const catName = typeof post?.category === "object" ? post?.category?.name : (post?.category || "Travel Guide");
   const catSlug = typeof post?.category === "object" ? post?.category?.slug : (post?.categorySlug || "travel-guides");
@@ -131,6 +158,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   return (
     <>
       <JsonLd data={blogPostingSchema} />
+      {faqSchema && <JsonLd data={faqSchema} />}
 
       <div className="w-full bg-background text-slate-100 min-h-screen">
         {/* Breadcrumbs */}
@@ -141,6 +169,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           initialPost={post}
           slug={resolvedParams.slug}
           relatedPosts={relatedPosts}
+          seoExtension={seoExt}
         />
       </div>
     </>

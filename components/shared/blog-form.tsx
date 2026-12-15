@@ -3,6 +3,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import ImageUploader from "@/components/shared/image-uploader";
+import { DEFAULT_SERVICE_PAGES } from "@/lib/service-pages";
+import { DEFAULT_LOCATIONS } from "@/lib/locations-data";
+import type { BlogFaqItem } from "@/lib/blog-seo-extensions";
 import { 
   Loader2, 
   Plus, 
@@ -88,6 +91,35 @@ export default function BlogForm({ initialData, isEdit = false }: BlogFormProps)
   // Quick Category Add State
   const [showQuickCategory, setShowQuickCategory] = useState(false);
   const [newCatName, setNewCatName] = useState("");
+
+  // Extended SEO CMS State (stored via /api/admin/blog-seo)
+  const [featuredImageAlt, setFeaturedImageAlt] = useState("");
+  const [authorName, setAuthorName] = useState("Temp Travel Editorial Team");
+  const [canonicalUrl, setCanonicalUrl] = useState("");
+  const [noIndex, setNoIndex] = useState(false);
+  const [faqs, setFaqs] = useState<BlogFaqItem[]>([]);
+  const [relatedServices, setRelatedServices] = useState<string[]>([]);
+  const [relatedLocations, setRelatedLocations] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (isEdit && initialData?.slug) {
+      fetch(`/api/admin/blog-seo?slug=${encodeURIComponent(initialData.slug)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          const ext = d?.extension;
+          if (ext) {
+            if (ext.featuredImageAlt) setFeaturedImageAlt(ext.featuredImageAlt);
+            if (ext.authorName) setAuthorName(ext.authorName);
+            if (ext.canonicalUrl) setCanonicalUrl(ext.canonicalUrl);
+            if (typeof ext.noIndex === "boolean") setNoIndex(ext.noIndex);
+            if (Array.isArray(ext.faqs)) setFaqs(ext.faqs);
+            if (Array.isArray(ext.relatedServices)) setRelatedServices(ext.relatedServices);
+            if (Array.isArray(ext.relatedLocations)) setRelatedLocations(ext.relatedLocations);
+          }
+        })
+        .catch(() => null);
+    }
+  }, [isEdit, initialData?.slug]);
   const [newCatSlug, setNewCatSlug] = useState("");
   const [addingCategory, setAddingCategory] = useState(false);
 
@@ -223,6 +255,26 @@ export default function BlogForm({ initialData, isEdit = false }: BlogFormProps)
           throw new Error(fieldErrors || "Submission failed.");
         }
         throw new Error(data.error || "Submission failed.");
+      }
+
+      // Save extended SEO metadata (alt text, author, canonical, noIndex, FAQs, related links)
+      if (formData.slug) {
+        await fetch("/api/admin/blog-seo", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            extension: {
+              slug: formData.slug.trim(),
+              featuredImageAlt: featuredImageAlt.trim() || undefined,
+              authorName: authorName.trim() || undefined,
+              canonicalUrl: canonicalUrl.trim() || undefined,
+              noIndex,
+              faqs: faqs.filter((f) => f.question.trim() && f.answer.trim()),
+              relatedServices,
+              relatedLocations,
+            },
+          }),
+        }).catch(() => null);
       }
 
       router.push("/admin/blog");
@@ -582,6 +634,130 @@ export default function BlogForm({ initialData, isEdit = false }: BlogFormProps)
                 placeholder="e.g. cab service, travel guide"
                 className="w-full bg-slate-950/50 border border-white/10 rounded-lg py-2 px-3 text-xs text-slate-100 focus:outline-none focus:border-accent transition-all"
               />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Featured Image Alt Text</label>
+              <input
+                type="text"
+                value={featuredImageAlt}
+                onChange={(e) => setFeaturedImageAlt(e.target.value)}
+                placeholder="Descriptive alt text for cover image"
+                className="w-full bg-slate-950/50 border border-white/10 rounded-lg py-2 px-3 text-xs text-slate-100 focus:outline-none focus:border-accent transition-all"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Author Name</label>
+              <input
+                type="text"
+                value={authorName}
+                onChange={(e) => setAuthorName(e.target.value)}
+                placeholder="Temp Travel Editorial Team"
+                className="w-full bg-slate-950/50 border border-white/10 rounded-lg py-2 px-3 text-xs text-slate-100 focus:outline-none focus:border-accent transition-all"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Canonical URL Override</label>
+              <input
+                type="url"
+                value={canonicalUrl}
+                onChange={(e) => setCanonicalUrl(e.target.value)}
+                placeholder="https://www.temptravel.co.in/blog/..."
+                className="w-full bg-slate-950/50 border border-white/10 rounded-lg py-2 px-3 text-xs text-slate-100 font-mono focus:outline-none focus:border-accent transition-all"
+              />
+            </div>
+
+            <label className="flex items-center gap-2 text-xs font-semibold text-slate-300 cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={noIndex}
+                onChange={(e) => setNoIndex(e.target.checked)}
+              />
+              <span>NoIndex (Exclude from Search &amp; Sitemap)</span>
+            </label>
+
+            {/* Related Services */}
+            <div className="space-y-1.5 pt-2 border-t border-white/5">
+              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Related Services</span>
+              <div className="max-h-28 overflow-y-auto space-y-1 bg-slate-950/40 p-2.5 rounded-lg border border-white/10">
+                {DEFAULT_SERVICE_PAGES.map((s) => (
+                  <label key={s.slug} className="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={relatedServices.includes(s.slug)}
+                      onChange={() =>
+                        setRelatedServices((prev) =>
+                          prev.includes(s.slug) ? prev.filter((x) => x !== s.slug) : [...prev, s.slug]
+                        )
+                      }
+                    />
+                    <span>{s.title}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* Related Locations */}
+            <div className="space-y-1.5">
+              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Related Locations</span>
+              <div className="max-h-24 overflow-y-auto space-y-1 bg-slate-950/40 p-2.5 rounded-lg border border-white/10">
+                {DEFAULT_LOCATIONS.map((l) => (
+                  <label key={l.slug} className="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={relatedLocations.includes(l.slug)}
+                      onChange={() =>
+                        setRelatedLocations((prev) =>
+                          prev.includes(l.slug) ? prev.filter((x) => x !== l.slug) : [...prev, l.slug]
+                        )
+                      }
+                    />
+                    <span>{l.city}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* Article FAQs */}
+            <div className="space-y-2 pt-2 border-t border-white/5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Article FAQs</span>
+                <button
+                  type="button"
+                  onClick={() => setFaqs((prev) => [...prev, { question: "", answer: "" }])}
+                  className="text-[11px] font-bold text-accent hover:underline"
+                >
+                  + Add FAQ
+                </button>
+              </div>
+              {faqs.map((faq, idx) => (
+                <div key={idx} className="p-2.5 bg-slate-950/50 border border-white/10 rounded-lg space-y-1.5">
+                  <input
+                    type="text"
+                    placeholder="FAQ Question"
+                    value={faq.question}
+                    onChange={(e) => {
+                      const next = [...faqs];
+                      next[idx] = { ...next[idx], question: e.target.value };
+                      setFaqs(next);
+                    }}
+                    className="w-full bg-slate-900 border border-white/10 rounded px-2 py-1 text-[11px] text-slate-100"
+                  />
+                  <textarea
+                    rows={2}
+                    placeholder="FAQ Answer"
+                    value={faq.answer}
+                    onChange={(e) => {
+                      const next = [...faqs];
+                      next[idx] = { ...next[idx], answer: e.target.value };
+                      setFaqs(next);
+                    }}
+                    className="w-full bg-slate-900 border border-white/10 rounded px-2 py-1 text-[11px] text-slate-100"
+                  />
+                </div>
+              ))}
             </div>
           </div>
 

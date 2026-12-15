@@ -35,33 +35,97 @@ export interface BlogPostData {
 export const DEFAULT_BLOG_CATEGORIES: BlogCategoryData[] = [
   {
     id: "cat-1",
-    name: "Outstation Trips",
-    slug: "outstation-trips",
-    description: "Inter-city round trips, weekend getaways, and highway travel guides across India.",
+    name: "Corporate Transportation",
+    slug: "corporate-transportation",
+    description: "Enterprise B2B mobility, executive car rentals, and corporate fleet governance.",
     articleCount: 1,
     createdAt: "2026-08-01"
   },
   {
     id: "cat-2",
-    name: "Corporate Travel",
-    slug: "corporate-travel",
-    description: "Executive chauffeurs, corporate employee transit solutions, and business hub connectivity.",
-    articleCount: 1,
+    name: "Employee Transportation",
+    slug: "employee-transportation",
+    description: "Shift commute management, employee pickup & drop rosters, and workplace transit.",
+    articleCount: 0,
     createdAt: "2026-08-01"
   },
   {
     id: "cat-3",
     name: "Airport Transfers",
     slug: "airport-transfers",
-    description: "Dedicated 24/7 airport terminal pickup and drop shuttles with real-time flight tracking.",
+    description: "Terminal pickup and drop guides, flight-synced transfers, and VIP airport chauffeuring.",
     articleCount: 1,
     createdAt: "2026-08-01"
   },
   {
     id: "cat-4",
-    name: "Local City Guides",
-    slug: "local-city-guides",
-    description: "Full-day hourly 8hr/80km local sightseeing, point-to-point transfers and city exploration.",
+    name: "Local Car Rentals",
+    slug: "local-car-rentals",
+    description: "Hourly 4hr/40km, 8hr/80km, and 12hr/120km city chauffeur packages.",
+    articleCount: 0,
+    createdAt: "2026-08-01"
+  },
+  {
+    id: "cat-5",
+    name: "Outstation Travel",
+    slug: "outstation-travel",
+    description: "One-way and round-trip intercity cab travel across Indian highways.",
+    articleCount: 1,
+    createdAt: "2026-08-01"
+  },
+  {
+    id: "cat-6",
+    name: "Car Rental Guides",
+    slug: "car-rental-guides",
+    description: "Practical booking, tariff, toll, permit, and duty-slip guides for Indian travelers.",
+    articleCount: 0,
+    createdAt: "2026-08-01"
+  },
+  {
+    id: "cat-7",
+    name: "Fleet and Vehicle Guides",
+    slug: "fleet-and-vehicle-guides",
+    description: "Comparisons of sedans, SUVs, MPVs, luxury cars, and Tempo Travellers.",
+    articleCount: 0,
+    createdAt: "2026-08-01"
+  },
+  {
+    id: "cat-8",
+    name: "Domestic Travel",
+    slug: "domestic-travel",
+    description: "Family holidays, Golden Triangle circuits, and domestic tour planning across India.",
+    articleCount: 0,
+    createdAt: "2026-08-01"
+  },
+  {
+    id: "cat-9",
+    name: "International Travel",
+    slug: "international-travel",
+    description: "Overseas holiday planning, Indian airport drops, and international group travel tips.",
+    articleCount: 0,
+    createdAt: "2026-08-01"
+  },
+  {
+    id: "cat-10",
+    name: "Travel Routes and Itineraries",
+    slug: "travel-routes-and-itineraries",
+    description: "Curated highway corridors, pitstops, and multi-day road trip itineraries.",
+    articleCount: 0,
+    createdAt: "2026-08-01"
+  },
+  {
+    id: "cat-11",
+    name: "Travel Safety and Planning",
+    slug: "travel-safety-and-planning",
+    description: "Passenger safety protocols, night-shift commute checklists, and hill-driving readiness.",
+    articleCount: 0,
+    createdAt: "2026-08-01"
+  },
+  {
+    id: "cat-12",
+    name: "Travel Industry Insights",
+    slug: "travel-industry-insights",
+    description: "B2B mobility trends, GST billing compliance, and enterprise vendor governance.",
     articleCount: 0,
     createdAt: "2026-08-01"
   }

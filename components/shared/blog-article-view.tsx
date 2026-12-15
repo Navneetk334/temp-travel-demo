@@ -15,17 +15,22 @@ import {
   PhoneCall
 } from "lucide-react";
 import { DEFAULT_BLOG_POSTS, BlogPostData } from "@/lib/default-blogs";
+import type { BlogSeoExtension } from "@/lib/blog-seo-extensions";
+import { DEFAULT_SERVICE_PAGES } from "@/lib/service-pages";
+import { DEFAULT_LOCATIONS } from "@/lib/locations-data";
 
 interface BlogArticleViewProps {
   initialPost: any;
   slug: string;
   relatedPosts?: any[];
+  seoExtension?: BlogSeoExtension | null;
 }
 
 export default function BlogArticleView({
   initialPost,
   slug,
-  relatedPosts = []
+  relatedPosts = [],
+  seoExtension = null
 }: BlogArticleViewProps) {
   const [post, setPost] = useState<any>(initialPost);
   const [copied, setCopied] = useState(false);
@@ -153,12 +158,18 @@ export default function BlogArticleView({
         <div className="flex flex-wrap gap-6 items-center text-xs text-slate-400 font-mono uppercase tracking-wider border-y border-white/10 py-4">
           <span className="flex items-center gap-2">
             <User className="w-4 h-4 text-amber-400" />
-            <span>Author: <strong className="text-slate-200">{authorName}</strong></span>
+            <span>Author: <strong className="text-slate-200">{seoExtension?.authorName || authorName}</strong></span>
           </span>
           <span className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-amber-400" />
             <span>Published: <strong className="text-slate-200">{displayDate}</strong></span>
           </span>
+          {post.updatedAt && (
+            <span className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-amber-400" />
+              <span>Updated: <strong className="text-slate-200">{new Date(post.updatedAt).toISOString().slice(0, 10)}</strong></span>
+            </span>
+          )}
         </div>
       </header>
 
@@ -166,7 +177,7 @@ export default function BlogArticleView({
       <div className="relative h-[250px] sm:h-[420px] bg-slate-950 border border-white/10 rounded-3xl overflow-hidden shadow-2xl">
         <img
           src={coverImg}
-          alt={post.title}
+          alt={seoExtension?.featuredImageAlt || post.title}
           className="w-full h-full object-cover opacity-85"
         />
       </div>
@@ -285,27 +296,53 @@ export default function BlogArticleView({
         </div>
       </div>
 
+      {/* Article FAQs (if configured in SEO CMS) */}
+      {seoExtension?.faqs && seoExtension.faqs.length > 0 && (
+        <section className="bg-surface/60 border border-border rounded-2xl p-6 space-y-4">
+          <h2 className="text-xl font-black text-slate-50">Frequently Asked Questions</h2>
+          <div className="space-y-3">
+            {seoExtension.faqs.map((faq, idx) => (
+              <div key={idx} className="bg-background/80 border border-border rounded-xl p-4 space-y-1.5">
+                <h3 className="text-sm font-bold text-amber-400">{faq.question}</h3>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{faq.answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Contextual Internal Links to Services & Locations */}
       <div className="bg-surface/60 border border-border rounded-2xl p-6 space-y-3">
         <div className="text-xs font-bold text-amber-400 uppercase tracking-wider">
           Explore Services &amp; Active Locations
         </div>
         <div className="flex flex-wrap gap-2.5 text-xs">
-          <Link href="/services/corporate-transportation" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
-            Corporate Transportation
-          </Link>
-          <Link href="/services/airport-transfers" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
-            Airport Transfers
-          </Link>
-          <Link href="/services/outstation-car-rentals" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
-            Outstation Car Rentals
-          </Link>
-          <Link href="/tours/domestic-tour-packages" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
-            Domestic Tour Packages
-          </Link>
-          <Link href="/locations/delhi" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
-            Delhi NCR Hub
-          </Link>
+          {(seoExtension?.relatedServices && seoExtension.relatedServices.length > 0
+            ? DEFAULT_SERVICE_PAGES.filter((s) => seoExtension.relatedServices!.includes(s.slug))
+            : DEFAULT_SERVICE_PAGES.filter((s) =>
+                ["corporate-transportation", "airport-transfers", "outstation-car-rentals", "domestic-tour-packages"].includes(s.slug)
+              )
+          ).map((srv) => (
+            <Link
+              key={srv.slug}
+              href={`${srv.routePrefix}/${srv.slug}`}
+              className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold"
+            >
+              {srv.title}
+            </Link>
+          ))}
+          {(seoExtension?.relatedLocations && seoExtension.relatedLocations.length > 0
+            ? DEFAULT_LOCATIONS.filter((l) => l.published && seoExtension.relatedLocations!.includes(l.slug))
+            : DEFAULT_LOCATIONS.filter((l) => l.published && l.slug === "delhi")
+          ).map((loc) => (
+            <Link
+              key={loc.slug}
+              href={`/locations/${loc.slug}`}
+              className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold"
+            >
+              {loc.city} Services
+            </Link>
+          ))}
           <Link href="/locations" className="px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-400 font-bold">
             All Locations &rarr;
           </Link>

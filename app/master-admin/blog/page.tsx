@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { DEFAULT_BLOG_POSTS, DEFAULT_BLOG_CATEGORIES } from "@/lib/default-blogs";
+import { EDITORIAL_CALENDAR_90_DAYS } from "@/lib/editorial-calendar";
 import Portal from "@/components/shared/portal";
 import { useDialog } from "@/app/components/DialogProvider";
 
@@ -30,12 +31,9 @@ export default function MasterBlogCMSPage() {
   const [selectedArticle, setSelectedArticle] = useState<any | null>(null);
 
   const [articles, setArticles] = useState<any[]>([]);
-  const [categories, setCategories] = useState<string[]>([
-    "Outstation Trips",
-    "Corporate Travel",
-    "Airport Transfers",
-    "Local City Guides"
-  ]);
+  const [categories, setCategories] = useState<string[]>(
+    DEFAULT_BLOG_CATEGORIES.map((c) => c.name)
+  );
 
   // Local storage hydration and initialization
   useEffect(() => {
@@ -576,6 +574,70 @@ export default function MasterBlogCMSPage() {
           </div>
         </Portal>
       )}
+      {/* 90-Day Editorial Calendar (Human-Reviewed Publishing Pipeline) */}
+      <div className="bg-surface/80 backdrop-blur-xl border border-border rounded-2xl p-6 shadow-2xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-border">
+          <div>
+            <h2 className="text-lg font-bold text-slate-50 flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-amber-400" />
+              <span>90-Day SEO Editorial Calendar (2 Articles / Week — Human Review Required)</span>
+            </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Weeks 1–6 prioritize commercial-intent topics; Weeks 7–12 build supporting informational, safety &amp; route guides.
+            </p>
+          </div>
+          <Link
+            href="/admin/blog/new"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-500/10 border border-amber-500/30 text-amber-400 rounded-xl text-xs font-bold hover:bg-amber-500/20"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Draft New Article</span>
+          </Link>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-border text-[10px] font-black uppercase tracking-wider text-slate-400">
+                <th className="py-3 px-3">Week</th>
+                <th className="py-3 px-3">Proposed Title &amp; Target URL</th>
+                <th className="py-3 px-3">Target Keyword</th>
+                <th className="py-3 px-3">Intent</th>
+                <th className="py-3 px-3">Related Service &amp; Location</th>
+                <th className="py-3 px-3">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {EDITORIAL_CALENDAR_90_DAYS.map((item) => (
+                <tr key={item.targetSlug} className="hover:bg-white/[0.02]">
+                  <td className="py-3 px-3 font-mono text-amber-400 whitespace-nowrap">
+                    W{item.week} ({item.publishWindow})
+                  </td>
+                  <td className="py-3 px-3">
+                    <div className="font-bold text-slate-100">{item.proposedTitle}</div>
+                    <div className="text-[11px] text-slate-400 font-mono">{item.targetSlug} &bull; {item.category}</div>
+                  </td>
+                  <td className="py-3 px-3 text-slate-300">{item.targetKeyword}</td>
+                  <td className="py-3 px-3">
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${item.searchIntent === "Commercial" ? "bg-amber-500/10 text-amber-400 border-amber-500/30" : "bg-blue-500/10 text-blue-400 border-blue-500/30"}`}>
+                      {item.searchIntent}
+                    </span>
+                  </td>
+                  <td className="py-3 px-3 text-[11px] text-slate-300 font-mono">
+                    <div>{item.relatedServicePage}</div>
+                    <div className="text-slate-400">{item.relatedLocationPage}</div>
+                  </td>
+                  <td className="py-3 px-3">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/10 text-slate-300 border border-slate-500/30">
+                      {item.reviewStatus}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }
