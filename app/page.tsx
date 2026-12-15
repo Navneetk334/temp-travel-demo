@@ -294,14 +294,14 @@ export default function Homepage() {
           </h1>
 
           <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto font-normal leading-relaxed">
-            Delivering ISO-certified employee mobility rosters, executive airport chauffeuring, and seamless outstation travel across India with 24/7 live dispatch controls.
+            Delivering SLA-backed employee mobility rosters, executive airport chauffeuring, and seamless outstation travel across India with 24/7 live dispatch controls.
           </p>
 
           {/* Quick Metrics Pills */}
           <div className="flex flex-wrap justify-center items-center gap-6 pt-2 text-xs font-semibold text-muted-foreground">
             <div className="flex items-center gap-2 bg-surface/80 px-4 py-2 rounded-lg border border-border">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>500K+ Completed Rides</span>
+              <span>Verified Chauffeur-Driven Fleet</span>
             </div>
             <div className="flex items-center gap-2 bg-surface/80 px-4 py-2 rounded-lg border border-border">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />

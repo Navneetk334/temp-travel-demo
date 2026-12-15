@@ -326,7 +326,7 @@ export default function VehicleBookingModal({
               <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400">
                 <span className="flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>ISO 9001:2015 Chauffeur & Sanitized Fleet Guaranteed</span>
+                  <span>Verified Chauffeur & Sanitized Fleet</span>
                 </span>
                 <span className="font-mono text-slate-400">📞 +91 {confirmation.phone}</span>
               </div>

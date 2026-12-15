@@ -189,7 +189,7 @@ Book your outstation ride with TEMP TRAVEL CAR RENTALS PVT LTD today for an unma
     slug: "corporate-employee-transit-solutions-mumbai",
     category: "Corporate Travel",
     categorySlug: "corporate-travel",
-    summary: "Corporate logistics in Mumbai's business hubs require punctual, ISO 9001-certified chauffeur services. TEMP TRAVEL delivers automated roster management and real-time GPS telematics for multinational firms.",
+    summary: "Corporate logistics in Mumbai's business hubs require punctual, chauffeur-driven corporate services. TEMP TRAVEL delivers automated roster management and real-time GPS telematics for multinational firms.",
     content: `## Modernizing Enterprise Employee Mobility in Mumbai
 
 Corporate transit is no longer just about getting employees from Point A to Point B—it is a critical pillar of corporate duty of care, employee safety, punctuality, and operational efficiency. In bustling commercial districts such as Bandra Kurla Complex (BKC), Powai, Lower Parel, and Mindspace Airoli, traffic congestion can cost executives valuable working hours.

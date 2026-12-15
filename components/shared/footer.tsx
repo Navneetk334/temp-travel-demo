@@ -30,7 +30,7 @@ export default function Footer() {
           </p>
           <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-background/5 border border-white/10 rounded-full text-[10px] font-semibold text-accent uppercase tracking-wider backdrop-blur-sm">
             <Award className="w-4 h-4 text-accent shrink-0" />
-            <span>ISO 9001:2015 Certified Fleet</span>
+            <span>Verified Commercial Fleet</span>
           </div>
         </div>
 

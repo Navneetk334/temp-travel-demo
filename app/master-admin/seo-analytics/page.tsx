@@ -319,7 +319,7 @@ export default function MasterSeoAnalyticsPage() {
             <div className="font-bold text-amber-400 uppercase tracking-wider">Remaining Technical Priorities</div>
             <ul className="list-disc pl-4 space-y-1.5 text-slate-300">
               <li>Add <code>NEXT_PUBLIC_GA_MEASUREMENT_ID</code>, <code>NEXT_PUBLIC_GTM_ID</code>, and <code>NEXT_PUBLIC_GSC_VERIFICATION</code> to Vercel env vars.</li>
-              <li>Compress 8 service PNGs in <code>public/images/services/</code> (currently 2.0–2.7 MB each) to WebP/AVIF.</li>
+              <li>Service images in <code>public/images/services/</code> converted to WebP (&lt;200 KB each).</li>
               <li>Submit <code>https://www.temptravel.co.in/sitemap.xml</code> in Google Search Console after deployment.</li>
             </ul>
           </div>

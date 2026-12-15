@@ -1,6 +1,5 @@
 import { MetadataRoute } from "next";
 import prisma from "@/lib/prisma";
-import { CITIES_DATA } from "@/lib/cities-data";
 import { DEFAULT_BLOG_POSTS } from "@/lib/default-blogs";
 import { getMergedServicePages } from "@/lib/service-pages-server";
 import { isLocationIndexable } from "@/lib/locations-data";
@@ -35,13 +34,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: item.priority,
   }));
 
-  // Approved location landing pages
-  const cityRoutes: MetadataRoute.Sitemap = Object.keys(CITIES_DATA).map((cityKey) => ({
-    url: `${baseUrl}/car-rental/${cityKey}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
+  // Approved, published, indexable PAN-India Location pages + approved combo pages
+  let panIndiaLocationRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const locations = await getMergedLocations();
+    const indexableLocs = locations.filter((l) => isLocationIndexable(l));
+    indexableLocs.forEach((loc) => {
+      panIndiaLocationRoutes.push({
+        url: `${baseUrl}/locations/${loc.slug}`,
+        lastModified: new Date(),
+        changeFrequency: "weekly" as const,
+        priority: 0.85,
+      });
+      (loc.approvedServiceCombos || []).forEach((srv) => {
+        panIndiaLocationRoutes.push({
+          url: `${baseUrl}/locations/${loc.slug}/${srv}`,
+          lastModified: new Date(),
+          changeFrequency: "weekly" as const,
+          priority: 0.8,
+        });
+      });
+    });
+  } catch (error) {
+    console.error("Sitemap: Failed to load PAN-India locations", error);
+  }
 
   // Published tour packages from DB
   let tourRoutes: MetadataRoute.Sitemap = [];
@@ -115,31 +131,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("Sitemap: Failed to load service SEO pages", error);
   }
 
-  // Approved, published, indexable PAN-India Location pages + approved combo pages
-  let panIndiaLocationRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const locations = await getMergedLocations();
-    const indexableLocs = locations.filter((l) => isLocationIndexable(l));
-    indexableLocs.forEach((loc) => {
-      panIndiaLocationRoutes.push({
-        url: `${baseUrl}/locations/${loc.slug}`,
-        lastModified: new Date(),
-        changeFrequency: "weekly" as const,
-        priority: 0.85,
-      });
-      (loc.approvedServiceCombos || []).forEach((srv) => {
-        panIndiaLocationRoutes.push({
-          url: `${baseUrl}/locations/${loc.slug}/${srv}`,
-          lastModified: new Date(),
-          changeFrequency: "weekly" as const,
-          priority: 0.8,
-        });
-      });
-    });
-  } catch (error) {
-    console.error("Sitemap: Failed to load PAN-India locations", error);
-  }
-
-  return [...staticRoutes, ...serviceSeoRoutes, ...panIndiaLocationRoutes, ...cityRoutes, ...tourRoutes, ...Array.from(blogMap.values())];
+  return [...staticRoutes, ...serviceSeoRoutes, ...panIndiaLocationRoutes, ...tourRoutes, ...Array.from(blogMap.values())];
 }
 

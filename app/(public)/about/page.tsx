@@ -49,7 +49,7 @@ export default async function AboutPage() {
       "Operational Excellence",
       "Employee & Driver Empowerment"
     ],
-    whyUs: ["ISO 9001:2015 Compliance", "Defensive Driver Vetting", "Automated Roster Routing", "24/7 Command Center Support"],
+    whyUs: ["Commercial Permit & SLA Compliance", "Defensive Driver Vetting", "Automated Roster Routing", "24/7 Command Center Support"],
     stats: { completedRides: "500K+", corporateContracts: "120+", hubs: "Pan-India", rating: "4.9/5" },
     serviceAreas: ["Delhi NCR", "Mumbai Metro", "Pune City", "Bangalore Tech Hub", "Goa Coast", "Nashik Hub"],
   };

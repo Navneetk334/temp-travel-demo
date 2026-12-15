@@ -52,7 +52,7 @@ export const DEFAULT_SERVICE_PAGES: ServiceSeoPage[] = [
     badge: "B2B Mobility Solutions",
     subtitle:
       "Chauffeur-driven sedans, SUVs, and executive fleets tailored for leadership travel, client hospitality, and corporate monthly retainers.",
-    heroImage: "/images/services/corporate-transportation.png",
+    heroImage: "/images/services/corporate-transportation.webp",
     heroImageAlt: "Executive corporate car rental fleet with chauffeur at business hub",
     primaryKeyword: "corporate car rental India",
     secondaryKeywords: [
@@ -123,7 +123,7 @@ export const DEFAULT_SERVICE_PAGES: ServiceSeoPage[] = [
     badge: "Enterprise Workforce Transit",
     subtitle:
       "End-to-end daily office commute management engineered for IT parks, BPOs, manufacturing hubs, and multi-shift corporate campuses.",
-    heroImage: "/images/services/corporate-transportation.png",
+    heroImage: "/images/services/corporate-transportation.webp",
     heroImageAlt: "Corporate employee transportation cabs and fleet management operations",
     primaryKeyword: "corporate transportation services",
     secondaryKeywords: [
@@ -194,7 +194,7 @@ export const DEFAULT_SERVICE_PAGES: ServiceSeoPage[] = [
     badge: "Shift Commute Specialists",
     subtitle:
       "Door-to-door home-to-office and metro-to-campus pickup and drop operations built for employee safety and on-time shift logins.",
-    heroImage: "/images/services/employee-commutes.png",
+    heroImage: "/images/services/employee-commutes.webp",
     heroImageAlt: "Employee pickup and drop cab service for corporate shift commutes",
     primaryKeyword: "employee pickup and drop services",
     secondaryKeywords: [
@@ -260,7 +260,7 @@ export const DEFAULT_SERVICE_PAGES: ServiceSeoPage[] = [
     badge: "On-Time Terminal Pickup",
     subtitle:
       "Stress-free, pre-scheduled airport cab pickups and drops with transparent pricing, luggage-friendly cars, and 24/7 support.",
-    heroImage: "/images/services/airport-transfers.png",
+    heroImage: "/images/services/airport-transfers.webp",
     heroImageAlt: "Airport pickup and drop cab waiting at airport terminal",
     primaryKeyword: "airport pickup and drop service",
     secondaryKeywords: [
@@ -326,7 +326,7 @@ export const DEFAULT_SERVICE_PAGES: ServiceSeoPage[] = [
     badge: "VIP & Corporate Transfers",
     subtitle:
       "White-glove terminal transfers, guest paging, and executive chauffeur-driven cars for business leaders and VIP guests.",
-    heroImage: "/images/services/airport-transfers.png",
+    heroImage: "/images/services/airport-transfers.webp",
     heroImageAlt: "Executive chauffeur-driven airport transfer sedan for corporate guests",
     primaryKeyword: "airport transfer chauffeur service",
     secondaryKeywords: [
@@ -392,7 +392,7 @@ export const DEFAULT_SERVICE_PAGES: ServiceSeoPage[] = [
     badge: "Chauffeur-Driven City Travel",
     subtitle:
       "Skip parking hassles and multiple cab bookings—keep one dedicated car and verified driver with you across all your city stops.",
-    heroImage: "/images/services/local-rentals.png",
+    heroImage: "/images/services/local-rentals.webp",
     heroImageAlt: "Local car rental with professional driver in city business district",
     primaryKeyword: "local car rental with driver",
     secondaryKeywords: [
@@ -458,7 +458,7 @@ export const DEFAULT_SERVICE_PAGES: ServiceSeoPage[] = [
     badge: "Flexible Time & KM Slabs",
     subtitle:
       "Choose half-day, full-day, or extended 12-hour chauffeur disposal packages tailored to your exact itinerary.",
-    heroImage: "/images/services/local-rentals.png",
+    heroImage: "/images/services/local-rentals.webp",
     heroImageAlt: "Hourly and full-day chauffeur car rental packages",
     primaryKeyword: "hourly car rental with driver",
     secondaryKeywords: [
@@ -524,7 +524,7 @@ export const DEFAULT_SERVICE_PAGES: ServiceSeoPage[] = [
     badge: "Highway & Intercity Fleet",
     subtitle:
       "Reliable, highway-ready sedans, SUVs, and Tempo Travellers with experienced intercity drivers for stress-free road journeys.",
-    heroImage: "/images/services/outstation-cabs.png",
+    heroImage: "/images/services/outstation-cabs.webp",
     heroImageAlt: "Outstation car rental SUV driving on Indian highway",
     primaryKeyword: "outstation car rental",
     secondaryKeywords: [
@@ -591,7 +591,7 @@ export const DEFAULT_SERVICE_PAGES: ServiceSeoPage[] = [
     badge: "Single-Side Intercity Drop",
     subtitle:
       "Travelling to another city with no immediate return date? Book a dedicated one-way intercity cab and pay only for your drop journey.",
-    heroImage: "/images/services/outstation-cabs.png",
+    heroImage: "/images/services/outstation-cabs.webp",
     heroImageAlt: "One-way outstation taxi for intercity point-to-point drops",
     primaryKeyword: "one way outstation taxi",
     secondaryKeywords: [
@@ -657,7 +657,7 @@ export const DEFAULT_SERVICE_PAGES: ServiceSeoPage[] = [
     badge: "Dedicated Multi-Day Chauffeur",
     subtitle:
       "Keep the same car and trusted driver throughout your outstation itinerary—from departure to local sightseeing and safe return.",
-    heroImage: "/images/services/outstation-cabs.png",
+    heroImage: "/images/services/outstation-cabs.webp",
     heroImageAlt: "Round-trip outstation taxi for multi-day intercity family and corporate travel",
     primaryKeyword: "round trip outstation taxi",
     secondaryKeywords: [
@@ -922,7 +922,7 @@ export const DEFAULT_SERVICE_PAGES: ServiceSeoPage[] = [
     badge: "Curated India Holidays",
     subtitle:
       "Handcrafted Golden Triangle, Himalayan, coastal, and heritage itineraries paired with reliable private cars and verified hotels.",
-    heroImage: "/images/services/domestic-tours.png",
+    heroImage: "/images/services/domestic-tours.webp",
     heroImageAlt: "Domestic tour packages across India with chauffeur-driven car",
     primaryKeyword: "domestic tour packages India",
     secondaryKeywords: [
@@ -988,7 +988,7 @@ export const DEFAULT_SERVICE_PAGES: ServiceSeoPage[] = [
     badge: "Global Leisure & MICE",
     subtitle:
       "End-to-end overseas holiday planning, Indian airport transfers, curated hotel stays, and guided sightseeing for families and corporate groups.",
-    heroImage: "/images/services/international-tours.png",
+    heroImage: "/images/services/international-tours.webp",
     heroImageAlt: "International tour packages and global holiday travel from India",
     primaryKeyword: "international tour packages from India",
     secondaryKeywords: [
@@ -1054,7 +1054,7 @@ export const DEFAULT_SERVICE_PAGES: ServiceSeoPage[] = [
     badge: "Bespoke Itineraries",
     subtitle:
       "Every traveler is unique—build your own multi-city route, vehicle mix, hotel standard, and sightseeing pace with our travel specialists.",
-    heroImage: "/images/services/customized-travel.png",
+    heroImage: "/images/services/customized-travel.webp",
     heroImageAlt: "Customized travel packages and tailor-made multi-city road trips",
     primaryKeyword: "customized travel packages India",
     secondaryKeywords: [
