@@ -35,12 +35,12 @@ export default function PrivacyPolicyPage() {
     "@type": "WebPage",
     "name": "Privacy Policy - TEMP TRAVEL CAR RENTALS PVT LTD",
     "description": "Comprehensive Privacy Policy for TEMP TRAVEL CAR RENTALS PVT LTD, covering airport transfers, local city rentals, outstation trips, corporate employee transport, and tour packages.",
-    "url": "https://temptravel.in/privacy-policy",
+    "url": "https://www.temptravel.co.in/privacy-policy",
     "publisher": {
       "@type": "Organization",
       "name": "TEMP TRAVEL CAR RENTALS PVT LTD",
-      "url": "https://temptravel.in",
-      "logo": "https://temptravel.in/images/logo.png",
+      "url": "https://www.temptravel.co.in",
+      "logo": "https://www.temptravel.co.in/images/logo.png",
       "contactPoint": {
         "@type": "ContactPoint",
         "telephone": "+91-7011729639",

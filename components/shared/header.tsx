@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Car } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 export default function Header() {
   const pathname = usePathname();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     // Ensure site is locked to main theme
@@ -14,6 +16,10 @@ export default function Header() {
     document.documentElement.classList.add("dark");
     localStorage.removeItem("theme");
   }, []);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
   const leftLinks = [
     { name: "About", href: "/about" },
@@ -49,9 +55,12 @@ export default function Header() {
 
         {/* Centered Brand Logo (Functions as Home Link) */}
         <Link href="/" className="flex items-center px-2 group shrink-0" title="Temp Travel Home">
-          <img
+          <Image
             src="/images/logo.png"
-            alt="TEMP TRAVEL CAR RENTALS"
+            alt="TEMP TRAVEL CAR RENTALS PVT LTD"
+            width={160}
+            height={56}
+            priority
             className="h-12 sm:h-14 md:h-16 w-auto object-contain group-hover:scale-105 transition-transform drop-shadow-md"
           />
         </Link>
@@ -72,9 +81,9 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* Mobile View Navigation Links */}
+        {/* Mobile View Navigation Links & Drawer Toggle */}
         <div className="flex md:hidden items-center gap-3 text-[11px] font-extrabold text-foreground uppercase tracking-wider">
-          {[...leftLinks, ...rightLinks].slice(0, 3).map((link) => (
+          {leftLinks.slice(0, 2).map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -84,9 +93,39 @@ export default function Header() {
               {link.name}
             </Link>
           ))}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+            className="p-1.5 rounded-full bg-white/5 border border-white/10 text-foreground hover:text-accent transition-colors"
+          >
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
         </div>
 
       </div>
+
+      {mobileMenuOpen && (
+        <nav
+          aria-label="Mobile navigation"
+          className="pointer-events-auto md:hidden absolute top-full mt-2 inset-x-4 bg-surface/95 backdrop-blur-xl border border-white/15 rounded-2xl p-4 shadow-2xl grid grid-cols-2 gap-2 text-xs font-bold uppercase tracking-wider text-foreground"
+        >
+          {[...leftLinks, { name: "Tours", href: "/tours" }, ...rightLinks, { name: "Corporate", href: "/corporate-inquiry" }].map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={`px-3 py-2 rounded-xl transition-colors ${
+                pathname === link.href || (link.href !== "/" && pathname?.startsWith(link.href))
+                  ? "bg-amber-500/10 text-accent font-extrabold"
+                  : "hover:bg-white/5 hover:text-accent"
+              }`}
+            >
+              {link.name}
+            </Link>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }

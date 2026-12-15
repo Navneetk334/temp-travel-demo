@@ -2,6 +2,9 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
+import { getSEOMetadata, SITE_URL } from "@/lib/seo";
+import Breadcrumbs from "@/components/shared/breadcrumbs";
+import { JsonLd } from "@/components/shared/json-ld";
 import { Users, ShieldCheck } from "lucide-react";
 import VehicleInquiryForm from "@/components/shared/vehicle-inquiry-form";
 
@@ -9,6 +12,31 @@ interface PageProps {
   params: Promise<{
     id: string;
   }>;
+}
+
+export async function generateMetadata({ params }: PageProps) {
+  const resolvedParams = await params;
+  const vehicle = await prisma.fleetVehicle.findUnique({
+    where: { id: resolvedParams.id },
+    include: { category: true },
+  });
+
+  if (!vehicle) {
+    return getSEOMetadata({
+      title: "Vehicle Not Found",
+      description: "Requested fleet vehicle could not be found.",
+      path: `/fleet/${resolvedParams.id}`,
+      noIndex: true,
+    });
+  }
+
+  const name = `${vehicle.make} ${vehicle.model}`.trim();
+  return getSEOMetadata({
+    title: `${name} (${vehicle.category.name}) Rental with Chauffeur`,
+    description: `Book ${name} (${vehicle.capacity}-seater ${vehicle.category.name}) for corporate travel, airport transfers, local hourly packages, and outstation trips with TEMP TRAVEL CAR RENTALS PVT LTD.`,
+    path: `/fleet/${vehicle.id}`,
+    ogImage: vehicle.imageUrl || "/images/og-default.jpg",
+  });
 }
 
 export default async function VehicleDetailPage({ params }: PageProps) {
@@ -27,15 +55,31 @@ export default async function VehicleDetailPage({ params }: PageProps) {
     notFound();
   }
 
+  const vehicleName = `${vehicle.make} ${vehicle.model}`.trim();
+  const vehicleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": `${vehicleName} Rental with Chauffeur`,
+    "serviceType": `${vehicle.category.name} Car Rental`,
+    "url": `${SITE_URL}/fleet/${vehicle.id}`,
+    "provider": {
+      "@type": "Organization",
+      "name": "TEMP TRAVEL CAR RENTALS PVT LTD",
+      "url": SITE_URL,
+      "telephone": "+91-7011729639"
+    }
+  };
+
   return (
-    <div className="bg-background min-h-screen text-slate-100 pt-32 sm:pt-36 lg:pt-40 pb-16 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto space-y-12">
-        {/* Breadcrumbs */}
-        <div className="text-xs font-semibold text-slate-400 uppercase tracking-widest flex gap-2">
-          <Link href="/fleet" className="hover:text-accent">Fleet</Link>
-          <span>/</span>
-          <span className="text-slate-300">{vehicle.category.name}</span>
-        </div>
+    <div className="bg-background min-h-screen text-slate-100 pb-16 px-4 sm:px-6 lg:px-8">
+      <JsonLd data={vehicleSchema} />
+      <Breadcrumbs
+        items={[
+          { label: "Fleet", path: "/fleet" },
+          { label: vehicleName, path: `/fleet/${vehicle.id}` },
+        ]}
+      />
+      <div className="max-w-7xl mx-auto space-y-12 pt-4">
 
         {/* Title and Badge Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 pb-6 border-b border-border">

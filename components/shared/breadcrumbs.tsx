@@ -13,7 +13,7 @@ interface BreadcrumbsProps {
 }
 
 export default function Breadcrumbs({ items }: BreadcrumbsProps) {
-  const baseUrl = "https://temptravel.in";
+  const baseUrl = "https://www.temptravel.co.in";
 
   // Build the schema object for BreadcrumbList
   const breadcrumbListSchema = {

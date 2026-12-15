@@ -29,17 +29,23 @@ export default function ServicesPage() {
     "@context": "https://schema.org",
     "@type": "Service",
     "serviceType": "Car Rental & Corporate Transit Services",
+    "areaServed": {
+      "@type": "Country",
+      "name": "India"
+    },
     "provider": {
-      "@type": "LocalBusiness",
+      "@type": "Organization",
       "name": "TEMP TRAVEL CAR RENTALS PVT LTD",
-      "image": "https://temptravel.in/images/hero-cover.png",
+      "url": "https://www.temptravel.co.in",
+      "logo": "https://www.temptravel.co.in/images/logo.png",
       "telephone": "+91-7011729639",
+      "email": "sales@temptravel.co.in",
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "Flat No C-102, Shanti Vihar, Lokhandwala Complex",
-        "addressLocality": "Mumbai",
-        "addressRegion": "MH",
-        "postalCode": "400101",
+        "streetAddress": "Plot No. 183, Kh No. 16/2, A-Block, Qutub Vihar PH-I",
+        "addressLocality": "New Delhi",
+        "addressRegion": "DL",
+        "postalCode": "110071",
         "addressCountry": "IN"
       }
     }

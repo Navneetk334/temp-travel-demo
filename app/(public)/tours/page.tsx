@@ -3,7 +3,21 @@ export const revalidate = 60;
 import React from "react";
 import Link from "next/link";
 import prisma from "@/lib/prisma";
+import { getSEOMetadata } from "@/lib/seo";
+import Breadcrumbs from "@/components/shared/breadcrumbs";
 import { Compass, Calendar, ArrowRight, Search } from "lucide-react";
+
+export const metadata = getSEOMetadata({
+  title: "Domestic & International Tour Packages with Chauffeur Transport",
+  description:
+    "Explore handcrafted domestic and international tour packages with chauffeur-driven cars, Tempo Travellers, and customized itineraries from TEMP TRAVEL CAR RENTALS PVT LTD.",
+  path: "/tours",
+  keywords: [
+    "Domestic Tour Packages India",
+    "International Tour Packages",
+    "Customized Travel Packages",
+  ],
+});
 
 interface PageProps {
   searchParams: Promise<{
@@ -68,8 +82,9 @@ export default async function ToursPage({ searchParams }: PageProps) {
   }
 
   return (
-    <div className="bg-background min-h-screen text-slate-100 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto space-y-12">
+    <div className="bg-background min-h-screen text-slate-100 pb-12 px-4 sm:px-6 lg:px-8">
+      <Breadcrumbs items={[{ label: "Tour Packages", path: "/tours" }]} />
+      <div className="max-w-7xl mx-auto space-y-12 pt-4">
         {/* Header */}
         <div className="text-center space-y-4">
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-50">

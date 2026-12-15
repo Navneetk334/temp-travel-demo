@@ -1,39 +1,44 @@
 import { MetadataRoute } from "next";
 import prisma from "@/lib/prisma";
 import { CITIES_DATA } from "@/lib/cities-data";
+import { DEFAULT_BLOG_POSTS } from "@/lib/default-blogs";
+import { SITE_URL } from "@/lib/seo";
+
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://temptravel.in";
+  const baseUrl = SITE_URL;
 
-  // Static routes
-  const staticRoutes = [
-    "",
-    "/about",
-    "/contact",
-    "/services",
-    "/services/corporate-transport",
-    "/services/airport-transfers",
-    "/services/local-rentals",
-    "/services/outstation-cabs",
-    "/tours",
-    "/blog",
-    "/book",
-  ].map((route) => ({
-    url: `${baseUrl}${route}`,
+  // Static indexable public routes (verified 200 OK)
+  const staticRoutes: MetadataRoute.Sitemap = [
+    { path: "", priority: 1.0, freq: "daily" as const },
+    { path: "/about", priority: 0.8, freq: "monthly" as const },
+    { path: "/services", priority: 0.9, freq: "weekly" as const },
+    { path: "/fleet", priority: 0.9, freq: "weekly" as const },
+    { path: "/tours", priority: 0.8, freq: "weekly" as const },
+    { path: "/blog", priority: 0.8, freq: "daily" as const },
+    { path: "/gallery", priority: 0.7, freq: "weekly" as const },
+    { path: "/contact", priority: 0.8, freq: "monthly" as const },
+    { path: "/corporate-inquiry", priority: 0.8, freq: "monthly" as const },
+    { path: "/privacy-policy", priority: 0.3, freq: "yearly" as const },
+    { path: "/terms-and-conditions", priority: 0.3, freq: "yearly" as const },
+    { path: "/refund-policy", priority: 0.3, freq: "yearly" as const },
+  ].map((item) => ({
+    url: `${baseUrl}${item.path}`,
     lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: route === "" ? 1.0 : 0.8,
+    changeFrequency: item.freq,
+    priority: item.priority,
   }));
 
-  // Dynamic city car rental routes
-  const cityRoutes = Object.keys(CITIES_DATA).map((cityKey) => ({
+  // Approved location landing pages
+  const cityRoutes: MetadataRoute.Sitemap = Object.keys(CITIES_DATA).map((cityKey) => ({
     url: `${baseUrl}/car-rental/${cityKey}`,
     lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));
 
-  // Fetch all tour packages from DB
+  // Published tour packages from DB
   let tourRoutes: MetadataRoute.Sitemap = [];
   try {
     const tours = await prisma.tourPackage.findMany({
@@ -50,23 +55,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("Sitemap: Failed to load tours", error);
   }
 
-  // Fetch all blog posts from DB
-  let blogRoutes: MetadataRoute.Sitemap = [];
+  // Published blog posts from DB + fallback default posts (deduplicated)
+  const blogMap = new Map<string, { url: string; lastModified: Date; changeFrequency: "monthly"; priority: number }>();
   try {
     const blogs = await prisma.blogPost.findMany({
       where: { published: true },
       select: { slug: true, updatedAt: true },
     });
-    blogRoutes = blogs.map((blog) => ({
-      url: `${baseUrl}/blog/${blog.slug}`,
-      lastModified: blog.updatedAt,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    }));
+    blogs.forEach((blog) => {
+      blogMap.set(blog.slug, {
+        url: `${baseUrl}/blog/${blog.slug}`,
+        lastModified: blog.updatedAt,
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+      });
+    });
   } catch (error) {
     console.error("Sitemap: Failed to load blogs", error);
   }
 
-  return [...staticRoutes, ...cityRoutes, ...tourRoutes, ...blogRoutes];
+  DEFAULT_BLOG_POSTS.forEach((post) => {
+    if (!blogMap.has(post.slug)) {
+      blogMap.set(post.slug, {
+        url: `${baseUrl}/blog/${post.slug}`,
+        lastModified: new Date(post.date || "2026-08-20"),
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+      });
+    }
+  });
+
+  return [...staticRoutes, ...cityRoutes, ...tourRoutes, ...Array.from(blogMap.values())];
 }
 

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import prisma from "@/lib/prisma";
 import { JsonLd } from "@/components/shared/json-ld";
+import Breadcrumbs from "@/components/shared/breadcrumbs";
+import { getSEOMetadata, SITE_URL } from "@/lib/seo";
 import { Compass, CheckCircle2, XCircle, Calendar, ArrowRight, ShieldCheck } from "lucide-react";
 import { Metadata } from "next";
 
@@ -29,13 +31,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!tour) return {};
 
-  return {
+  return getSEOMetadata({
     title: tour.seoTitle || `${tour.title} Tour Package`,
-    description: tour.seoDescription || `Book premium tour packages starting with Temp Travel.`,
-    alternates: {
-      canonical: `/tours/${resolvedParams.slug}`,
-    },
-  };
+    description: tour.seoDescription || `Book premium tour packages with TEMP TRAVEL CAR RENTALS PVT LTD.`,
+    path: `/tours/${resolvedParams.slug}`,
+  });
 }
 
 export default async function TourDetailsPage({ params }: PageProps) {
@@ -76,22 +76,22 @@ export default async function TourDetailsPage({ params }: PageProps) {
       "seller": {
         "@type": "TravelAgency",
         "name": "TEMP TRAVEL CAR RENTALS PVT LTD",
-        "url": "https://temptravel.in"
+        "url": SITE_URL
       }
     }
   };
 
   return (
-    <div className="bg-background min-h-screen text-slate-100 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="bg-background min-h-screen text-slate-100 pb-12 px-4 sm:px-6 lg:px-8">
       <JsonLd data={productSchema} />
+      <Breadcrumbs
+        items={[
+          { label: "Tours", path: "/tours" },
+          { label: tour.title, path: `/tours/${resolvedParams.slug}` },
+        ]}
+      />
 
-      <div className="max-w-7xl mx-auto space-y-12">
-        {/* Breadcrumb */}
-        <div className="text-xs font-semibold text-slate-400 uppercase tracking-widest flex gap-2">
-          <Link href="/tours" className="hover:text-accent">Tours</Link>
-          <span>/</span>
-          <span className="text-slate-300">{tour.category.name}</span>
-        </div>
+      <div className="max-w-7xl mx-auto space-y-12 pt-4">
 
         {/* Title & Price Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 pb-6 border-b border-border">

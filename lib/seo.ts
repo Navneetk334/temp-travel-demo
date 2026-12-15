@@ -9,9 +9,11 @@ interface SEOMetadataProps {
   noIndex?: boolean;
 }
 
+export const SITE_URL = "https://www.temptravel.co.in";
+
 const DEFAULT_METADATA = {
   siteName: "Temp Travel Car Rentals",
-  baseUrl: "https://temptravel.in",
+  baseUrl: SITE_URL,
   defaultImage: "/images/og-default.jpg",
   defaultKeywords: [
     "Corporate Cab Service Delhi",
@@ -37,7 +39,8 @@ export function getSEOMetadata({
   keywords = [],
   noIndex = false,
 }: SEOMetadataProps): Metadata {
-  const canonicalUrl = `${DEFAULT_METADATA.baseUrl}${path}`;
+  const normalizedPath = path === "/" ? "" : path.replace(/\/+$/, "");
+  const canonicalUrl = `${DEFAULT_METADATA.baseUrl}${normalizedPath}`;
   const absoluteOgImage = ogImage.startsWith("http")
     ? ogImage
     : `${DEFAULT_METADATA.baseUrl}${ogImage}`;

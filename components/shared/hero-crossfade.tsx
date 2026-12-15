@@ -67,7 +67,7 @@ export default function HeroCrossfade({
             onClick={() => setActive(i)}
             className={`snap-center relative w-32 h-20 rounded-xl overflow-hidden shrink-0 border-2 transition-all duration-300 ${active === i ? 'border-accent scale-105 shadow-[0_0_20px_rgba(250,204,21,0.2)]' : 'border-transparent opacity-50 hover:opacity-100'}`}
           >
-            <img src={photo.imageUrl} alt="" className="w-full h-full object-cover" />
+            <img src={photo.imageUrl} alt={photo.title || "Temp Travel Fleet"} className="w-full h-full object-cover" />
           </button>
         ))}
       </div>

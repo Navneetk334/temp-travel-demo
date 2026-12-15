@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import BookingWidget from "@/components/shared/booking-widget";
 import { JsonLd } from "@/components/shared/json-ld";
 import Header from "@/components/shared/header";
@@ -29,19 +29,8 @@ import {
 } from "lucide-react";
 
 export default function Homepage() {
-  const [loading, setLoading] = useState(true);
-  const [beamDone, setBeamDone] = useState(false);
   const [activeTab, setActiveTab] = useState<"sedan" | "suv" | "luxury">("sedan");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-  useEffect(() => {
-    const timer1 = setTimeout(() => setBeamDone(true), 1200);
-    const timer2 = setTimeout(() => setLoading(false), 2400);
-    return () => {
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-    };
-  }, []);
 
   const [featuredVehicles, setFeaturedVehicles] = useState<any[]>([]);
   const [vehiclesLoading, setVehiclesLoading] = useState<boolean>(true);
@@ -197,19 +186,27 @@ export default function Homepage() {
     "@context": "https://schema.org",
     "@type": "CarRental",
     "name": "TEMP TRAVEL CAR RENTALS PVT LTD",
-    "image": "https://temptravel.in/images/hero-cover.png",
+    "image": "https://www.temptravel.co.in/images/hero-cover.png",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "Flat No C-102, Shanti Vihar, Lokhandwala Complex",
-      "addressLocality": "Mumbai",
-      "addressRegion": "MH",
-      "postalCode": "400101",
+      "streetAddress": "Plot No. 183, Kh No. 16/2, A-Block, Qutub Vihar PH-I",
+      "addressLocality": "New Delhi",
+      "addressRegion": "DL",
+      "postalCode": "110071",
       "addressCountry": "IN"
     },
-    "url": "https://temptravel.in",
+    "url": "https://www.temptravel.co.in",
     "telephone": "+91-7011729639",
+    "email": "sales@temptravel.co.in",
     "priceRange": "₹₹",
-    "areaServed": ["Mumbai", "Pune", "Nashik", "Goa", "Bangalore", "Delhi NCR"]
+    "areaServed": ["Delhi NCR", "Mumbai", "Pune", "Bangalore"]
+  };
+
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "TEMP TRAVEL CAR RENTALS PVT LTD",
+    "url": "https://www.temptravel.co.in"
   };
 
   const fleetData = {
@@ -252,40 +249,7 @@ export default function Homepage() {
   return (
     <div className="bg-background text-foreground min-h-screen font-sans selection:bg-amber-500 selection:text-slate-950">
       <JsonLd data={businessSchema} />
-
-      {/* ENTRANCE ANIMATION: GOLDEN LASER BEAM & LINE UNCLIP */}
-      <AnimatePresence>
-        {loading && (
-          <motion.div
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, y: "-100%" }}
-            transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
-            className="fixed inset-0 z-[100] bg-background flex items-center justify-center pointer-events-auto"
-          >
-            {/* Horizontal Laser Line Draw */}
-            <motion.div
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 1.2, ease: "easeInOut" }}
-              className="w-full h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent absolute top-1/2 -translate-y-1/2 shadow-[0_0_25px_rgba(245,158,11,0.8)]"
-            />
-
-            {/* Glowing Brand Logo (Centered in the preloader area, slightly moved down) */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={beamDone ? { opacity: 1, scale: 1 } : {}}
-              transition={{ duration: 0.6 }}
-              className="absolute inset-x-0 top-0 h-[55vh] flex items-center justify-center z-10 pointer-events-none translate-y-6 sm:translate-y-10"
-            >
-              <img
-                src="/images/logo.png"
-                alt="TEMP TRAVEL"
-                className="h-20 sm:h-28 md:h-36 w-auto object-contain drop-shadow-[0_10px_30px_rgba(245,158,11,0.35)]"
-              />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <JsonLd data={websiteSchema} />
 
       {/* Header */}
       <Header />
@@ -300,9 +264,10 @@ export default function Homepage() {
         <div className="absolute inset-0 z-0">
           <Image
             src="/images/hero-cover.png"
-            alt="Ultra Luxury Executive Fleet"
+            alt="TEMP TRAVEL CAR RENTALS PVT LTD Executive Fleet"
             fill
             priority
+            sizes="100vw"
             className="object-cover opacity-25"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/85 to-slate-950/60" />
@@ -310,9 +275,8 @@ export default function Homepage() {
 
         {/* Hero Content */}
         <motion.div
-          initial={{ opacity: 0, y: 40, filter: "blur(12px)" }}
-          animate={!loading ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
-          transition={{ duration: 0.9, delay: 0.2 }}
+          initial={{ opacity: 1, y: 0 }}
+          animate={{ opacity: 1, y: 0 }}
           className="relative z-10 w-full max-w-[1750px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 text-center space-y-6 mb-12"
         >
           {/* Floating Luxury Tag */}
@@ -351,9 +315,8 @@ export default function Homepage() {
 
         {/* Booking Widget Wrapper */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={!loading ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.3 }}
+          initial={{ opacity: 1, y: 0 }}
+          animate={{ opacity: 1, y: 0 }}
           id="book-widget"
           className="relative z-10 w-full max-w-5xl mx-auto scroll-mt-24"
         >
@@ -494,8 +457,9 @@ export default function Homepage() {
                   <div className="relative h-48 bg-surface overflow-hidden">
                     <Image
                       src={vehicle.img}
-                      alt={vehicle.name}
+                      alt={`${vehicle.name} - ${vehicle.category}`}
                       fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-3 right-3 bg-background/80 backdrop-blur-md px-3 py-1 rounded-full border border-border text-[10px] font-bold text-amber-400">
@@ -627,9 +591,11 @@ export default function Homepage() {
                 <div className="border-t border-border pt-4 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     {t.authorPhoto ? (
-                      <img
+                      <Image
                         src={t.authorPhoto}
                         alt={t.authorName}
+                        width={36}
+                        height={36}
                         className="w-9 h-9 rounded-full object-cover border border-amber-400/40 shrink-0"
                       />
                     ) : (

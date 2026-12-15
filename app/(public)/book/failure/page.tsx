@@ -1,6 +1,14 @@
 import React from "react";
 import Link from "next/link";
+import { getSEOMetadata } from "@/lib/seo";
 import { AlertCircle, RefreshCw, Phone, Mail } from "lucide-react";
+
+export const metadata = getSEOMetadata({
+  title: "Payment Failed",
+  description: "Transaction status for your TEMP TRAVEL CAR RENTALS PVT LTD booking.",
+  path: "/book/failure",
+  noIndex: true,
+});
 
 export default function PaymentFailurePage() {
   return (

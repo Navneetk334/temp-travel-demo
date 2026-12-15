@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { 
   Building2, 
   Car, 
@@ -24,8 +25,8 @@ import BookingWidget from "@/components/shared/booking-widget";
 import Breadcrumbs from "@/components/shared/breadcrumbs";
 import CorporateLeadForm from "@/components/shared/corporate-lead-form";
 import { JsonLd } from "@/components/shared/json-ld";
-import { getSEOMetadata } from "@/lib/seo";
-import { getCityDetails } from "@/lib/cities-data";
+import { getSEOMetadata, SITE_URL } from "@/lib/seo";
+import { CITIES_DATA, getCityDetails } from "@/lib/cities-data";
 
 interface PageProps {
   params: Promise<{ city: string }>;
@@ -33,7 +34,16 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps) {
   const resolvedParams = await params;
-  const details = getCityDetails(resolvedParams.city);
+  const key = resolvedParams.city.toLowerCase().trim();
+  if (!CITIES_DATA[key]) {
+    return getSEOMetadata({
+      title: "City Service Not Found",
+      description: "Requested location page is not available.",
+      path: `/car-rental/${key}`,
+      noIndex: true,
+    });
+  }
+  const details = getCityDetails(key);
   return getSEOMetadata({
     title: `Corporate Cab Service & Car Rental in ${details.formattedName}`,
     description: details.metaDescription,
@@ -44,46 +54,51 @@ export async function generateMetadata({ params }: PageProps) {
 
 // Generate static params for the key operational cities
 export async function generateStaticParams() {
-  return [
-    { city: "delhi" },
-    { city: "mumbai" },
-    { city: "pune" },
-    { city: "bangalore" },
-  ];
+  return Object.keys(CITIES_DATA).map((city) => ({ city }));
 }
 
 export default async function CityPage({ params }: PageProps) {
   const resolvedParams = await params;
-  const details = getCityDetails(resolvedParams.city);
+  const key = resolvedParams.city.toLowerCase().trim();
+  if (!CITIES_DATA[key]) {
+    notFound();
+  }
+  const details = getCityDetails(key);
 
-  const localBusinessSchema = {
+  const serviceSchema = {
     "@context": "https://schema.org",
-    "@type": "CarRental",
-    "name": `TEMP TRAVEL CAR RENTALS - ${details.formattedName}`,
-    "image": "https://temptravel.in/images/hero-cover.png",
-    "telephone": details.phone,
-    "url": `https://temptravel.in/car-rental/${details.name}`,
-    "priceRange": "₹₹",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": details.streetAddress,
-      "addressLocality": details.formattedName,
-      "addressRegion": details.stateCode,
-      "postalCode": details.postalCode,
-      "addressCountry": "IN"
-    },
+    "@type": "Service",
+    "name": `Corporate Cab Service & Car Rental in ${details.formattedName}`,
+    "serviceType": "Corporate Transportation & Chauffeur Car Rental",
+    "url": `${SITE_URL}/car-rental/${details.name}`,
     "areaServed": [details.formattedName, ...details.corporateHubs],
-    "description": details.description
+    "description": details.description,
+    "provider": {
+      "@type": "Organization",
+      "name": "TEMP TRAVEL CAR RENTALS PVT LTD",
+      "url": SITE_URL,
+      "logo": `${SITE_URL}/images/logo.png`,
+      "telephone": "+91-7011729639",
+      "email": "sales@temptravel.co.in",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Plot No. 183, Kh No. 16/2, A-Block, Qutub Vihar PH-I",
+        "addressLocality": "New Delhi",
+        "addressRegion": "DL",
+        "postalCode": "110071",
+        "addressCountry": "IN"
+      }
+    }
   };
 
   const breadcrumbsList = [
-    { label: "Car Rental", path: "/car-rental" },
+    { label: "Services", path: "/services" },
     { label: details.formattedName, path: `/car-rental/${details.name}` },
   ];
 
   return (
     <>
-      <JsonLd data={localBusinessSchema} />
+      <JsonLd data={serviceSchema} />
 
       {/* Layout will inject Header here */}
 
@@ -304,8 +319,8 @@ export default async function CityPage({ params }: PageProps) {
                   <Phone className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400 uppercase tracking-wider font-semibold">Call Hub Support</div>
-                  <a href={`tel:${details.phone}`} className="text-slate-200 font-bold hover:underline">{details.phone}</a>
+                  <div className="text-xs text-slate-400 uppercase tracking-wider font-semibold">Call Corporate Desk</div>
+                  <a href="tel:+917011729639" className="text-slate-200 font-bold hover:underline">+91 70117 29639</a>
                 </div>
               </div>
 
@@ -315,7 +330,7 @@ export default async function CityPage({ params }: PageProps) {
                 </div>
                 <div>
                   <div className="text-xs text-slate-400 uppercase tracking-wider font-semibold">Email Sales</div>
-                  <a href="mailto:admin@temptravel.co.in" className="text-slate-200 font-bold hover:underline">admin@temptravel.co.in</a>
+                  <a href="mailto:sales@temptravel.co.in" className="text-slate-200 font-bold hover:underline">sales@temptravel.co.in</a>
                 </div>
               </div>
 
@@ -324,9 +339,9 @@ export default async function CityPage({ params }: PageProps) {
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400 uppercase tracking-wider font-semibold">Local Hub Address</div>
+                  <div className="text-xs text-slate-400 uppercase tracking-wider font-semibold">Head Office (Serving {details.formattedName})</div>
                   <div className="text-slate-300 text-sm">
-                    {details.streetAddress}, {details.formattedName}, {details.stateCode}, {details.postalCode}
+                    Plot No. 183, Kh No. 16/2, A-Block, Qutub Vihar PH-I, New Delhi, DL, 110071
                   </div>
                 </div>
               </div>

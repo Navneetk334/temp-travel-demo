@@ -7,13 +7,15 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: [
         "/admin/",
+        "/master-admin/",
         "/dashboard/",
         "/api/",
         "/login",
         "/register",
         "/forgot-password",
+        "/book/",
       ],
     },
-    sitemap: "https://temptravel.in/sitemap.xml",
+    sitemap: "https://www.temptravel.co.in/sitemap.xml",
   };
 }

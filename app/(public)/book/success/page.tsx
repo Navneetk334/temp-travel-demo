@@ -1,6 +1,14 @@
 import React from "react";
 import Link from "next/link";
+import { getSEOMetadata } from "@/lib/seo";
 import { CheckCircle2, Calendar, ShieldCheck, PhoneCall, FileText } from "lucide-react";
+
+export const metadata = getSEOMetadata({
+  title: "Booking Confirmed",
+  description: "Your booking confirmation with TEMP TRAVEL CAR RENTALS PVT LTD.",
+  path: "/book/success",
+  noIndex: true,
+});
 
 interface PageProps {
   searchParams: Promise<{

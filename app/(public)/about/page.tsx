@@ -58,12 +58,22 @@ export default async function AboutPage() {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "TEMP TRAVEL CAR RENTALS PVT LTD",
-    "url": "https://temptravel.in",
-    "logo": "https://temptravel.in/images/logo.png",
+    "url": "https://www.temptravel.co.in",
+    "logo": "https://www.temptravel.co.in/images/logo.png",
+    "email": "sales@temptravel.co.in",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Plot No. 183, Kh No. 16/2, A-Block, Qutub Vihar PH-I",
+      "addressLocality": "New Delhi",
+      "addressRegion": "DL",
+      "postalCode": "110071",
+      "addressCountry": "IN"
+    },
     "contactPoint": {
       "@type": "ContactPoint",
       "telephone": "+91-7011729639",
       "contactType": "customer service",
+      "email": "sales@temptravel.co.in",
       "areaServed": "IN",
       "availableLanguage": ["en", "hi"]
     }

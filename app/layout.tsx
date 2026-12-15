@@ -15,14 +15,14 @@ export const metadata: Metadata = {
   },
   description:
     "TEMP TRAVEL CAR RENTALS PVT LTD provides premium Corporate Employee Transportation, Airport Transfers, Outstation Cabs, and custom tour packages.",
-  metadataBase: new URL("https://temptravel.in"),
+  metadataBase: new URL("https://www.temptravel.co.in"),
   alternates: {
-    canonical: "/",
+    canonical: "https://www.temptravel.co.in",
   },
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://temptravel.in",
+    url: "https://www.temptravel.co.in",
     siteName: "Temp Travel",
     images: [
       {

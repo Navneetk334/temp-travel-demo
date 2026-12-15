@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Car, MapPin, Phone, Mail, Award } from "lucide-react";
 
@@ -15,9 +16,11 @@ export default function Footer() {
         {/* Brand Column */}
         <div className="space-y-4">
           <Link href="/" className="inline-block" title="Temp Travel Home">
-            <img
+            <Image
               src="/images/logo.png"
-              alt="TEMP TRAVEL CAR RENTALS"
+              alt="TEMP TRAVEL CAR RENTALS PVT LTD"
+              width={140}
+              height={48}
               className="h-10 sm:h-12 w-auto object-contain"
             />
           </Link>
@@ -46,9 +49,12 @@ export default function Footer() {
             <li>
               <Link href="/fleet" className="hover:text-accent transition-colors">Fleet Showcase</Link>
             </li>
-            {/* <li>
+            <li>
               <Link href="/tours" className="hover:text-accent transition-colors">Tour Packages</Link>
-            </li> */}
+            </li>
+            <li>
+              <Link href="/corporate-inquiry" className="hover:text-accent transition-colors">Corporate Inquiry</Link>
+            </li>
             <li>
               <Link href="/blog" className="hover:text-accent transition-colors">Blog & Guides</Link>
             </li>
