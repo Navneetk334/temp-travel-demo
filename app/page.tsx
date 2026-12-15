@@ -42,7 +42,7 @@ export default function Homepage() {
     reviews: any[];
   }>({
     rating: 5.0,
-    userRatingCount: 120,
+    userRatingCount: 21,
     googleMapsUri: "https://www.google.com/maps/place/?q=place_id:ChIJ5Zoykd0bDTkRc8tFlL_O6rY",
     reviews: [
       {
@@ -198,8 +198,9 @@ export default function Homepage() {
     "url": "https://www.temptravel.co.in",
     "telephone": "+91-7011729639",
     "email": "sales@temptravel.co.in",
+    "hasMap": "https://www.google.com/maps/place/?q=place_id:ChIJ5Zoykd0bDTkRc8tFlL_O6rY",
     "priceRange": "₹₹",
-    "areaServed": ["Delhi NCR", "Mumbai", "Pune", "Bangalore"]
+    "areaServed": ["Delhi NCR", "Gurugram", "Noida"]
   };
 
   const websiteSchema = {

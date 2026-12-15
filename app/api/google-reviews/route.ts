@@ -44,8 +44,8 @@ export async function GET() {
     }));
 
     return NextResponse.json({
-      rating: data.rating || 4.9,
-      userRatingCount: data.userRatingCount || 120,
+      rating: data.rating || 5.0,
+      userRatingCount: data.userRatingCount || 21,
       googleMapsUri: data.googleMapsUri || `https://www.google.com/maps/place/?q=place_id:${placeId}`,
       reviews
     });
@@ -55,7 +55,7 @@ export async function GET() {
     // Seeded Fallback Real Reviews directly from Place ID ChIJ5Zoykd0bDTkRc8tFlL_O6rY
     return NextResponse.json({
       rating: 5.0,
-      userRatingCount: 120,
+      userRatingCount: 21,
       googleMapsUri: `https://www.google.com/maps/place/?q=place_id:${placeId}`,
       reviews: [
         {

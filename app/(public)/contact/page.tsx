@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { getSEOMetadata } from "@/lib/seo";
 import Breadcrumbs from "@/components/shared/breadcrumbs";
 import { JsonLd } from "@/components/shared/json-ld";
@@ -32,6 +33,15 @@ export default function ContactPage() {
       "image": "https://www.temptravel.co.in/images/hero-cover.png",
       "telephone": "+91-7011729639",
       "email": "sales@temptravel.co.in",
+      "hasMap": "https://www.google.com/maps/place/?q=place_id:ChIJ5Zoykd0bDTkRc8tFlL_O6rY",
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+          "opens": "10:00",
+          "closes": "19:00"
+        }
+      ],
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "Plot No. 183, Kh No. 16/2, A-Block, Qutub Vihar PH-I",
@@ -107,8 +117,12 @@ export default function ContactPage() {
                 </div>
                 <div className="space-y-1.5 pl-11 text-sm text-slate-400">
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-400">Sales Support:</span>
+                    <span className="text-slate-400">Corporate &amp; Sales Inquiries:</span>
                     <a href="mailto:sales@temptravel.co.in" className="font-bold hover:text-accent transition-colors">sales@temptravel.co.in</a>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate-400">Support, Billing &amp; Legal:</span>
+                    <a href="mailto:admin@temptravel.co.in" className="font-bold hover:text-accent transition-colors">admin@temptravel.co.in</a>
                   </div>
                 </div>
               </div>
@@ -187,6 +201,30 @@ export default function ContactPage() {
               <ContactForm />
             </div>
 
+            {/* Active Service Locations Internal Links */}
+            <div className="bg-surface/60 border border-border rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-bold text-slate-100">Active NCR Dispatch Hubs &amp; Service Locations</h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Direct operations from New Delhi across NCR and coordinated travel services.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 text-xs">
+                <Link href="/locations/delhi" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
+                  Delhi
+                </Link>
+                <Link href="/locations/gurugram" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
+                  Gurugram
+                </Link>
+                <Link href="/locations/noida" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
+                  Noida
+                </Link>
+                <Link href="/locations" className="px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-400 font-bold">
+                  All Locations &rarr;
+                </Link>
+              </div>
+            </div>
+
           </div>
         </section>
 
@@ -235,6 +273,30 @@ export default function ContactPage() {
                   <span>Open Business Listing</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
+              </div>
+            </div>
+
+            {/* Active Service Locations Internal Links */}
+            <div className="bg-surface/60 border border-border rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-bold text-slate-100">Active NCR Dispatch Hubs &amp; Service Locations</h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Direct operations from New Delhi across NCR and coordinated travel services.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 text-xs">
+                <Link href="/locations/delhi" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
+                  Delhi
+                </Link>
+                <Link href="/locations/gurugram" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
+                  Gurugram
+                </Link>
+                <Link href="/locations/noida" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
+                  Noida
+                </Link>
+                <Link href="/locations" className="px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-400 font-bold">
+                  All Locations &rarr;
+                </Link>
               </div>
             </div>
 
