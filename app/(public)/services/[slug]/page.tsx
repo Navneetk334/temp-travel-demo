@@ -4,6 +4,8 @@ import { Metadata } from "next";
 import { getSEOMetadata } from "@/lib/seo";
 import { DEFAULT_SERVICE_PAGES } from "@/lib/service-pages";
 import { getMergedServicePages, getServicePageBySlug } from "@/lib/service-pages-server";
+import { isLocationIndexable } from "@/lib/locations-data";
+import { getMergedLocations } from "@/lib/locations-server";
 import ServiceLandingView from "@/components/shared/service-landing-view";
 
 export const revalidate = 60;
@@ -47,7 +49,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ServiceDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const allPages = await getMergedServicePages();
+  const [allPages, allLocations] = await Promise.all([
+    getMergedServicePages(),
+    getMergedLocations(),
+  ]);
   const page = allPages.find((p) => p.slug === slug && p.routePrefix === "/services");
 
   if (!page || !page.published) {
@@ -58,5 +63,15 @@ export default async function ServiceDetailPage({ params }: PageProps) {
     .map((relSlug) => allPages.find((p) => p.slug === relSlug && p.published))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
-  return <ServiceLandingView page={page} relatedPages={relatedPages} />;
+  const supportedLocations = allLocations.filter(
+    (loc) => isLocationIndexable(loc) && loc.supportedServices.includes(page.slug)
+  );
+
+  return (
+    <ServiceLandingView
+      page={page}
+      relatedPages={relatedPages}
+      supportedLocations={supportedLocations}
+    />
+  );
 }

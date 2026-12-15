@@ -11,6 +11,7 @@ import {
   Car,
   CreditCard,
   Globe,
+  MapPin,
   ShieldCheck,
   LogOut,
   Menu,
@@ -250,6 +251,7 @@ export default function MasterAdminLayout({
     { name: "Office Staff", href: "/master-admin/office-staff", icon: Briefcase },
     { name: "Billing & Ledger", href: "/master-admin/billing-ledger", icon: CreditCard },
     { name: "SEO & Growth", href: "/master-admin/seo-growth", icon: Globe },
+    { name: "Locations SEO", href: "/master-admin/locations", icon: MapPin },
     {
       name: "Blog CMS",
       isParent: true,

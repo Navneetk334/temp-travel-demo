@@ -50,6 +50,9 @@ export default function Footer() {
               <Link href="/fleet" className="hover:text-accent transition-colors">Fleet Showcase</Link>
             </li>
             <li>
+              <Link href="/locations" className="hover:text-accent transition-colors">Service Locations</Link>
+            </li>
+            <li>
               <Link href="/tours" className="hover:text-accent transition-colors">Tour Packages</Link>
             </li>
             <li>

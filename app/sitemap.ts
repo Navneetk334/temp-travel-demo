@@ -3,6 +3,8 @@ import prisma from "@/lib/prisma";
 import { CITIES_DATA } from "@/lib/cities-data";
 import { DEFAULT_BLOG_POSTS } from "@/lib/default-blogs";
 import { getMergedServicePages } from "@/lib/service-pages-server";
+import { isLocationIndexable } from "@/lib/locations-data";
+import { getMergedLocations } from "@/lib/locations-server";
 import { SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -16,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/about", priority: 0.8, freq: "monthly" as const },
     { path: "/services", priority: 0.9, freq: "weekly" as const },
     { path: "/fleet", priority: 0.9, freq: "weekly" as const },
+    { path: "/locations", priority: 0.9, freq: "weekly" as const },
     { path: "/tours", priority: 0.8, freq: "weekly" as const },
     { path: "/blog", priority: 0.8, freq: "daily" as const },
     { path: "/gallery", priority: 0.7, freq: "weekly" as const },
@@ -102,6 +105,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("Sitemap: Failed to load service SEO pages", error);
   }
 
-  return [...staticRoutes, ...serviceSeoRoutes, ...cityRoutes, ...tourRoutes, ...Array.from(blogMap.values())];
+  // Approved, published, indexable PAN-India Location pages + approved combo pages
+  let panIndiaLocationRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const locations = await getMergedLocations();
+    const indexableLocs = locations.filter((l) => isLocationIndexable(l));
+    indexableLocs.forEach((loc) => {
+      panIndiaLocationRoutes.push({
+        url: `${baseUrl}/locations/${loc.slug}`,
+        lastModified: new Date(),
+        changeFrequency: "weekly" as const,
+        priority: 0.85,
+      });
+      (loc.approvedServiceCombos || []).forEach((srv) => {
+        panIndiaLocationRoutes.push({
+          url: `${baseUrl}/locations/${loc.slug}/${srv}`,
+          lastModified: new Date(),
+          changeFrequency: "weekly" as const,
+          priority: 0.8,
+        });
+      });
+    });
+  } catch (error) {
+    console.error("Sitemap: Failed to load PAN-India locations", error);
+  }
+
+  return [...staticRoutes, ...serviceSeoRoutes, ...panIndiaLocationRoutes, ...cityRoutes, ...tourRoutes, ...Array.from(blogMap.values())];
 }
 

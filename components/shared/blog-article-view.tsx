@@ -270,7 +270,7 @@ export default function BlogArticleView({
 
         <div className="flex flex-col sm:flex-row gap-3 shrink-0">
           <Link
-            href="/rental-inquiry"
+            href="/#book-widget"
             className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black px-6 py-3 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 text-center"
           >
             Book Cab Online
@@ -282,6 +282,33 @@ export default function BlogArticleView({
             <PhoneCall className="w-4 h-4 text-amber-400" />
             <span>Call 24/7 Support</span>
           </a>
+        </div>
+      </div>
+
+      {/* Contextual Internal Links to Services & Locations */}
+      <div className="bg-surface/60 border border-border rounded-2xl p-6 space-y-3">
+        <div className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+          Explore Services &amp; Active Locations
+        </div>
+        <div className="flex flex-wrap gap-2.5 text-xs">
+          <Link href="/services/corporate-transportation" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
+            Corporate Transportation
+          </Link>
+          <Link href="/services/airport-transfers" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
+            Airport Transfers
+          </Link>
+          <Link href="/services/outstation-car-rentals" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
+            Outstation Car Rentals
+          </Link>
+          <Link href="/tours/domestic-tour-packages" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
+            Domestic Tour Packages
+          </Link>
+          <Link href="/locations/delhi" className="px-3 py-1.5 bg-background border border-border hover:border-amber-400/50 rounded-lg text-slate-200 hover:text-amber-400 font-semibold">
+            Delhi NCR Hub
+          </Link>
+          <Link href="/locations" className="px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-400 font-bold">
+            All Locations &rarr;
+          </Link>
         </div>
       </div>
 

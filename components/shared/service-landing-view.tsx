@@ -5,6 +5,7 @@ import Breadcrumbs from "@/components/shared/breadcrumbs";
 import { JsonLd } from "@/components/shared/json-ld";
 import TrackedCtaLink from "@/components/shared/tracked-cta-link";
 import { ServiceSeoPage } from "@/lib/service-pages";
+import { LocationSeoPage } from "@/lib/locations-data";
 import { SITE_URL } from "@/lib/seo";
 import {
   Phone,
@@ -23,9 +24,14 @@ import {
 interface ServiceLandingViewProps {
   page: ServiceSeoPage;
   relatedPages: ServiceSeoPage[];
+  supportedLocations?: LocationSeoPage[];
 }
 
-export default function ServiceLandingView({ page, relatedPages }: ServiceLandingViewProps) {
+export default function ServiceLandingView({
+  page,
+  relatedPages,
+  supportedLocations = [],
+}: ServiceLandingViewProps) {
   const fullUrl = `${SITE_URL}${page.routePrefix}/${page.slug}`;
   const whatsappText = encodeURIComponent(
     `Hi Temp Travel, I would like to enquire about ${page.title}.`
@@ -360,6 +366,36 @@ export default function ServiceLandingView({ page, relatedPages }: ServiceLandin
       {/* Related Services + Bottom CTA */}
       <section className="py-16 bg-surface/30">
         <div className="max-w-[1750px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 space-y-12">
+          {supportedLocations.length > 0 && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-extrabold text-slate-50">
+                  Available Locations for {page.title}
+                </h2>
+                <Link href="/locations" className="text-xs font-bold text-amber-400 hover:underline">
+                  All Locations &rarr;
+                </Link>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {supportedLocations.map((loc) => {
+                  const hasCombo = loc.approvedServiceCombos.includes(page.slug);
+                  const href = hasCombo
+                    ? `/locations/${loc.slug}/${page.slug}`
+                    : `/locations/${loc.slug}`;
+                  return (
+                    <Link
+                      key={loc.slug}
+                      href={href}
+                      className="px-4 py-2.5 bg-background border border-border hover:border-amber-400/50 rounded-xl text-xs font-bold text-slate-200 hover:text-amber-400 transition-colors"
+                    >
+                      {page.title} in {loc.city}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {relatedPages.length > 0 && (
             <div className="space-y-5">
               <h2 className="text-xl font-extrabold text-slate-50">Related Travel & Mobility Services</h2>
