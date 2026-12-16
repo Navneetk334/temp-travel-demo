@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { rentalLeadSchema } from "@/lib/validations/rental";
 import { verifyAdmin } from "@/lib/auth";
 import { checkPublicRateLimit } from "@/lib/rate-limit";
+import { verifyTrustedOrigin } from "@/lib/csrf";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -262,7 +263,10 @@ export async function POST(req: NextRequest) {
       );
     }
     const dataToSave = result.data;
-    const targetStatus = (rawBody.status === "CONVERTED" || rawBody.status === "WON") ? "WON" : (rawBody.status || "NEW");
+    const isAdmin = await verifyAdmin(req);
+    const targetStatus = isAdmin
+      ? ((rawBody.status === "CONVERTED" || rawBody.status === "WON") ? "WON" : (rawBody.status || "NEW"))
+      : "NEW";
 
     try {
       let catId = rawBody.vehicleCategoryId;
@@ -316,6 +320,9 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
     const isAdmin = await verifyAdmin(req);
     if (!isAdmin) {
       return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
@@ -520,6 +527,9 @@ export const PATCH = PUT;
 
 export async function DELETE(req: NextRequest) {
   try {
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
     const isAdmin = await verifyAdmin(req);
     if (!isAdmin) {
       return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });

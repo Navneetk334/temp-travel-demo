@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { hashPassword, getAdminFromRequest, hasPermission } from "@/lib/auth";
+import { verifyTrustedOrigin } from "@/lib/csrf";
 
 export async function POST(req: NextRequest) {
   try {
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
     const admin = await getAdminFromRequest(req);
     // Only Super Admin or someone with USER_MGMT_EDIT can reset passwords
     if (!admin || !hasPermission(admin, "USER_MGMT_EDIT")) {

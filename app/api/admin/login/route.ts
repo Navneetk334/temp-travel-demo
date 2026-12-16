@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { verifyPassword, createAdminToken, ADMIN_COOKIE_NAME } from "@/lib/auth";
+import { verifyPassword, createAdminToken, ADMIN_COOKIE_NAME, MASTER_ADMIN_COOKIE_NAME, MASTER_ADMIN_ROLES } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
@@ -76,6 +76,28 @@ export async function POST(req: NextRequest) {
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
     });
+
+    if ((MASTER_ADMIN_ROLES as readonly string[]).includes(authenticatedAdmin.role)) {
+      response.cookies.set({
+        name: MASTER_ADMIN_COOKIE_NAME,
+        value: token,
+        httpOnly: true,
+        path: "/",
+        maxAge: 60 * 60 * 24 * 7,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      });
+    } else {
+      response.cookies.set({
+        name: MASTER_ADMIN_COOKIE_NAME,
+        value: "",
+        httpOnly: true,
+        path: "/",
+        maxAge: 0,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      });
+    }
 
     return response;
   } catch (error: any) {

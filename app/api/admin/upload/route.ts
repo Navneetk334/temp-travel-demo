@@ -1,17 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
-import { verifyAdmin, ADMIN_COOKIE_NAME } from "@/lib/auth";
+import { verifyAdmin } from "@/lib/auth";
+import { verifyTrustedOrigin } from "@/lib/csrf";
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. Verify admin session or admin cookie
-    const hasAdminCookie = req.cookies.has(ADMIN_COOKIE_NAME) || 
-                          req.cookies.has("next-auth.session-token") ||
-                          req.cookies.has("__Secure-next-auth.session-token");
-    const isVerifiedAdmin = await verifyAdmin(req);
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
 
-    if (!hasAdminCookie && !isVerifiedAdmin) {
+    // 1. Verify admin session cryptographically
+    const isVerifiedAdmin = await verifyAdmin(req);
+    if (!isVerifiedAdmin) {
       return NextResponse.json({ error: "Unauthorized: Please log into the Admin Panel to upload files." }, { status: 401 });
     }
 
@@ -23,15 +24,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No file provided in request." }, { status: 400 });
     }
 
-    // 3. File type check (MIME or Extension)
+    // 3. File type check (MIME and Extension — explicitly block SVG to prevent stored XSS)
     const fileExt = path.extname(file.name).toLowerCase();
-    const validExts = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".bmp", ".avif", ".heic"];
-    const isImageMime = file.type ? file.type.startsWith("image/") : false;
+    const mimeTypeLower = (file.type || "").toLowerCase();
+    if (fileExt === ".svg" || mimeTypeLower.includes("svg")) {
+      return NextResponse.json({
+        error: "SVG uploads are not permitted. Only JPEG, PNG, WEBP, GIF, BMP, AVIF, and HEIC images are allowed."
+      }, { status: 400 });
+    }
+
+    const validExts = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".avif", ".heic"];
+    const isImageMime = mimeTypeLower ? mimeTypeLower.startsWith("image/") : false;
     const isValidExt = validExts.includes(fileExt);
 
     if (!isImageMime && !isValidExt) {
       return NextResponse.json({ 
-        error: `Invalid file format (${file.type || fileExt}). Only JPEG, PNG, WEBP, GIF, and SVG images are allowed.` 
+        error: `Invalid file format (${file.type || fileExt}). Only JPEG, PNG, WEBP, GIF, BMP, AVIF, and HEIC images are allowed.`
       }, { status: 400 });
     }
 

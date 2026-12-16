@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAdminFromRequest, hasPermission } from "@/lib/auth";
+import { verifyTrustedOrigin } from "@/lib/csrf";
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
     const admin = await getAdminFromRequest(req);
     if (!admin || (!hasPermission(admin, "USER_MGMT_EDIT") && admin.role !== "MASTER_ADMIN")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -63,6 +67,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
     const admin = await getAdminFromRequest(req);
     if (!admin || (!hasPermission(admin, "USER_MGMT_EDIT") && admin.role !== "MASTER_ADMIN")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

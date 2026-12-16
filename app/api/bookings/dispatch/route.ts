@@ -1,12 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { verifyAdmin } from "@/lib/auth";
+import { verifyTrustedOrigin } from "@/lib/csrf";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function POST(req: NextRequest) {
   try {
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
+    const isAdmin = await verifyAdmin(req);
+    if (!isAdmin) {
+      return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
+    }
+
     const body = await req.json();
     const { 
       leadId, leadType, 
@@ -172,6 +182,14 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
+    const isAdmin = await verifyAdmin(req);
+    if (!isAdmin) {
+      return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
+    }
+
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     const phone = searchParams.get("phone");

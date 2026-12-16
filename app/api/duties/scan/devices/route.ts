@@ -1,11 +1,17 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { exec } from "child_process";
 import { promisify } from "util";
+import { verifyAdmin } from "@/lib/auth";
 
 const execAsync = promisify(exec);
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const isAdmin = await verifyAdmin(req);
+    if (!isAdmin) {
+      return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
+    }
+
     let installedPrinters: Array<{ name: string; driver: string; port: string; isDefault: boolean; type: string }> = [];
 
     // Query real Windows printers & scanners via PowerShell

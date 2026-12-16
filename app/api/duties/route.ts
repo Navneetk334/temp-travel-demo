@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { verifyAdmin } from "@/lib/auth";
+import { verifyTrustedOrigin } from "@/lib/csrf";
 import { 
   DutySlipRecord, 
   dutySlipsStore, 
@@ -12,6 +14,11 @@ export type { DutySlipRecord };
 
 export async function GET(req: NextRequest) {
   try {
+    const isAdmin = await verifyAdmin(req);
+    if (!isAdmin) {
+      return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
+    }
+
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search")?.toLowerCase() || "";
     const date = searchParams.get("date") || "";
@@ -190,6 +197,14 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
+    const isAdmin = await verifyAdmin(req);
+    if (!isAdmin) {
+      return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
+    }
+
     const body = await req.json();
 
     if (!body.tripSheetNo || !body.carNo) {

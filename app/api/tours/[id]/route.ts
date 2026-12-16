@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { tourPackageSchema } from "@/lib/validations/tour";
 import { verifyAdmin } from "@/lib/auth";
+import { verifyTrustedOrigin } from "@/lib/csrf";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -37,6 +38,9 @@ export async function PUT(
 ) {
   const { id } = await params;
   try {
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
     const isAdmin = await verifyAdmin(req);
     if (!isAdmin) {
       return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
@@ -85,6 +89,9 @@ export async function DELETE(
 ) {
   const { id } = await params;
   try {
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
     const isAdmin = await verifyAdmin(req);
     if (!isAdmin) {
       return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });

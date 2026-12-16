@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { testimonialSchema } from "@/lib/validations/testimonial";
 import { verifyAdmin } from "@/lib/auth";
+import { verifyTrustedOrigin } from "@/lib/csrf";
 
 export async function GET(req: NextRequest) {
   try {
@@ -18,7 +19,8 @@ export async function GET(req: NextRequest) {
 
     const where: any = {};
 
-    if (!showAll && !status) {
+    const isAdmin = showAll ? await verifyAdmin(req) : false;
+    if (!isAdmin) {
       where.status = "APPROVED";
     } else if (status && status !== "ALL" && status !== "all") {
       where.status = status;
@@ -86,6 +88,14 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
+    const isAdmin = await verifyAdmin(req);
+    if (!isAdmin) {
+      return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
+    }
+
     const body = await req.json();
     const result = testimonialSchema.safeParse(body);
 

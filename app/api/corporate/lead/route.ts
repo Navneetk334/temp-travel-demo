@@ -303,7 +303,10 @@ export async function POST(req: NextRequest) {
       finalNotes = finalNotes ? `${finalNotes}\nDrop Location: ${dropAddress}` : `Drop Location: ${dropAddress}`;
     }
 
-    const targetStatus = (rawBody.status === "CONVERTED" || rawBody.status === "WON") ? "WON" : (rawBody.status || "NEW");
+    const isAdmin = await verifyAdmin(req);
+    const targetStatus = isAdmin
+      ? ((rawBody.status === "CONVERTED" || rawBody.status === "WON") ? "WON" : (rawBody.status || "NEW"))
+      : "NEW";
 
     try {
       const lead = await prisma.corporateLead.create({

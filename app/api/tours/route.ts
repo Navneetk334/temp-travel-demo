@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { tourPackageSchema } from "@/lib/validations/tour";
 import { verifyAdmin } from "@/lib/auth";
+import { verifyTrustedOrigin } from "@/lib/csrf";
 
 export async function GET(req: NextRequest) {
   try {
@@ -98,6 +99,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
     const isAdmin = await verifyAdmin(req);
     if (!isAdmin) {
       return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });

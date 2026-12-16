@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
-import { verifyAdmin } from "@/lib/auth";
+import { verifyAdmin, verifyMasterAdmin } from "@/lib/auth";
+import { verifyTrustedOrigin } from "@/lib/csrf";
 import { getMergedLocations } from "@/lib/locations-server";
 import { LocationSeoPage } from "@/lib/locations-data";
 
@@ -25,9 +26,16 @@ export async function GET(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
-    const isAdmin = await verifyAdmin(req);
-    if (!isAdmin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
+    const isMaster = await verifyMasterAdmin(req);
+    if (!isMaster) {
+      const isAdmin = await verifyAdmin(req);
+      return NextResponse.json(
+        { error: isAdmin ? "Forbidden: Master Admin access required" : "Unauthorized" },
+        { status: isAdmin ? 403 : 401 }
+      );
     }
 
     const body = await req.json();

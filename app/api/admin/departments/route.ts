@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { verifyAdmin, verifyMasterAdmin } from "@/lib/auth";
+import { verifyTrustedOrigin } from "@/lib/csrf";
 
 const DEFAULT_DEPARTMENTS = [
   "Accounts",
@@ -21,6 +23,11 @@ const LEGACY_DEPARTMENTS = [
 
 export async function GET(req: NextRequest) {
   try {
+    const isAdmin = await verifyAdmin(req);
+    if (!isAdmin) {
+      return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
+    }
+
     // 1. Ensure all new default departments exist
     for (const name of DEFAULT_DEPARTMENTS) {
       await prisma.department.upsert({
@@ -72,6 +79,18 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
+    const isMaster = await verifyMasterAdmin(req);
+    if (!isMaster) {
+      const isAdmin = await verifyAdmin(req);
+      return NextResponse.json(
+        { error: isAdmin ? "Forbidden: Master Admin access required" : "Unauthorized access" },
+        { status: isAdmin ? 403 : 401 }
+      );
+    }
+
     const { name } = await req.json();
     if (!name) return NextResponse.json({ error: "Name is required" }, { status: 400 });
 

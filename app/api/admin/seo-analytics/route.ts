@@ -1,14 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { verifyAdmin } from "@/lib/auth";
+import { verifyAdmin, verifyMasterAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const isAdmin = await verifyAdmin(req);
-    if (!isAdmin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const isMaster = await verifyMasterAdmin(req);
+    if (!isMaster) {
+      const isAdmin = await verifyAdmin(req);
+      return NextResponse.json(
+        { error: isAdmin ? "Forbidden: Master Admin access required" : "Unauthorized" },
+        { status: isAdmin ? 403 : 401 }
+      );
     }
 
     const now = new Date();

@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { hashPassword } from "@/lib/auth";
+import { hashPassword, verifyAdmin, verifyMasterAdmin } from "@/lib/auth";
+import { verifyTrustedOrigin } from "@/lib/csrf";
 
 export async function GET(req: NextRequest) {
   try {
+    const isMaster = await verifyMasterAdmin(req);
+    if (!isMaster) {
+      const isAnyAdmin = await verifyAdmin(req);
+      return NextResponse.json(
+        { error: isAnyAdmin ? "Forbidden: Master Admin access required" : "Unauthorized access" },
+        { status: isAnyAdmin ? 403 : 401 }
+      );
+    }
     const users = await prisma.admin.findMany({
       select: {
         id: true,
@@ -24,6 +33,18 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!verifyTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden: Untrusted origin" }, { status: 403 });
+    }
+    const isMaster = await verifyMasterAdmin(req);
+    if (!isMaster) {
+      const isAnyAdmin = await verifyAdmin(req);
+      return NextResponse.json(
+        { error: isAnyAdmin ? "Forbidden: Master Admin access required" : "Unauthorized access" },
+        { status: isAnyAdmin ? 403 : 401 }
+      );
+    }
+
     const body = await req.json();
     const { name, email, password, role } = body;
 
