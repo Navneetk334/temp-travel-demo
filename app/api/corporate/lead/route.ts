@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { corporateLeadSchema } from "@/lib/validations/corporate";
 import { verifyAdmin } from "@/lib/auth";
+import { checkPublicRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -211,27 +212,86 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const rawBody = await req.json();
+    const rate = checkPublicRateLimit(req, "corporate-lead", 20, 10 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many enquiry requests. Please try again shortly." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+      );
+    }
 
-    const cleanPhone = (rawBody.phone || "").replace(/[\s-]/g, "");
-    const formattedPhone = cleanPhone.startsWith("+")
-      ? cleanPhone
-      : (cleanPhone.length === 10 ? `+91${cleanPhone}` : (cleanPhone ? `+${cleanPhone}` : "+919820112233"));
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+      return NextResponse.json({ error: "Invalid JSON request body" }, { status: 400 });
+    }
+
+    const rawPhone = typeof rawBody.phone === "string" ? rawBody.phone.replace(/[\s()-]/g, "") : "";
+    const formattedPhone = rawPhone.startsWith("+")
+      ? rawPhone
+      : rawPhone.length === 10
+        ? `+91${rawPhone}`
+        : rawPhone
+          ? `+${rawPhone}`
+          : "";
+
+    const rawContactName =
+      typeof rawBody.contactName === "string"
+        ? rawBody.contactName.trim()
+        : typeof rawBody.customerName === "string"
+          ? rawBody.customerName.trim()
+          : "";
+
+    const rawEmail = typeof rawBody.email === "string" ? rawBody.email.trim() : "";
+    const normalizedEmail =
+      rawEmail ||
+      (formattedPhone.replace(/\D/g, "").length >= 10
+        ? `${formattedPhone.replace(/\D/g, "")}@lead.temptravel.in`
+        : "");
 
     const sanitizedBody = {
-      companyName: (rawBody.companyName && rawBody.companyName.trim()) || "Individual / Quick Dispatch",
-      contactName: (rawBody.contactName || rawBody.customerName || "Customer Lead").trim(),
-      email: (rawBody.email && rawBody.email.trim()) || `${formattedPhone.replace(/\D/g, "") || "dispatch"}@lead.temptravel.in`,
+      companyName:
+        typeof rawBody.companyName === "string" && rawBody.companyName.trim()
+          ? rawBody.companyName.trim()
+          : "Individual / Quick Dispatch",
+      contactName: rawContactName,
+      email: normalizedEmail,
       phone: formattedPhone,
-      employeeCount: rawBody.employeeCount ? Number(rawBody.employeeCount) : 1,
-      pickupLocations: (rawBody.pickupLocations || rawBody.pickupLocation || "Pickup Hub").trim(),
-      serviceType: (rawBody.serviceType || rawBody.tripType || "Pickup & Drop").trim(),
-      requirements: (rawBody.requirements || rawBody.notes || "Corporate lead inquiry").trim(),
+      employeeCount:
+        rawBody.employeeCount !== undefined && rawBody.employeeCount !== null && rawBody.employeeCount !== ""
+          ? Number(rawBody.employeeCount)
+          : 1,
+      pickupLocations:
+        typeof rawBody.pickupLocations === "string" && rawBody.pickupLocations.trim()
+          ? rawBody.pickupLocations.trim()
+          : typeof rawBody.pickupLocation === "string" && rawBody.pickupLocation.trim()
+            ? rawBody.pickupLocation.trim()
+            : null,
+      serviceType:
+        typeof rawBody.serviceType === "string" && rawBody.serviceType.trim()
+          ? rawBody.serviceType.trim()
+          : typeof rawBody.tripType === "string" && rawBody.tripType.trim()
+            ? rawBody.tripType.trim()
+            : "",
+      requirements:
+        typeof rawBody.requirements === "string" && rawBody.requirements.trim()
+          ? rawBody.requirements.trim()
+          : typeof rawBody.notes === "string" && rawBody.notes.trim()
+            ? rawBody.notes.trim()
+            : null,
     };
 
     const result = corporateLeadSchema.safeParse(sanitizedBody);
+    if (!result.success) {
+      return NextResponse.json(
+        {
+          error: "Validation failed. Please check required fields.",
+          fieldErrors: result.error.flatten().fieldErrors,
+        },
+        { status: 400 }
+      );
+    }
 
-    const dataToSave = result.success ? result.data : sanitizedBody;
+    const dataToSave = result.data;
 
     const dropAddress = (rawBody.dropLocation || rawBody.drop || "").trim();
     let finalRequirements = dataToSave.requirements || null;

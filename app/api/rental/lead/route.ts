@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { rentalLeadSchema } from "@/lib/validations/rental";
 import { verifyAdmin } from "@/lib/auth";
+import { checkPublicRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -182,28 +183,85 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const rawBody = await req.json();
+    const rate = checkPublicRateLimit(req, "rental-lead", 20, 10 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many enquiry requests. Please try again shortly." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+      );
+    }
 
-    const cleanPhone = (rawBody.phone || "").replace(/[\s-]/g, "");
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+      return NextResponse.json({ error: "Invalid JSON request body" }, { status: 400 });
+    }
+
+    const cleanPhone = typeof rawBody.phone === "string" ? rawBody.phone.replace(/[\s()-]/g, "") : "";
     const formattedPhone = cleanPhone.startsWith("+")
       ? cleanPhone
-      : (cleanPhone.length === 10 ? `+91${cleanPhone}` : (cleanPhone ? `+${cleanPhone}` : "+919820112233"));
+      : cleanPhone.length === 10
+        ? `+91${cleanPhone}`
+        : cleanPhone
+          ? `+${cleanPhone}`
+          : "";
+
+    const rawName =
+      typeof rawBody.customerName === "string"
+        ? rawBody.customerName.trim()
+        : typeof rawBody.contactName === "string"
+          ? rawBody.contactName.trim()
+          : "";
+
+    const rawEmail = typeof rawBody.email === "string" ? rawBody.email.trim() : "";
+    const normalizedEmail =
+      rawEmail ||
+      (formattedPhone.replace(/\D/g, "").length >= 10
+        ? `${formattedPhone.replace(/\D/g, "")}@lead.temptravel.in`
+        : "");
+
+    const rawPickup =
+      typeof rawBody.pickupLocation === "string"
+        ? rawBody.pickupLocation.trim()
+        : typeof rawBody.pickupLocations === "string"
+          ? rawBody.pickupLocations.trim()
+          : "";
+
+    const rawTripType =
+      typeof rawBody.tripType === "string"
+        ? rawBody.tripType.trim()
+        : typeof rawBody.serviceType === "string"
+          ? rawBody.serviceType.trim()
+          : "";
 
     const sanitizedBody = {
-      customerName: (rawBody.customerName || rawBody.contactName || "Customer Lead").trim(),
-      email: (rawBody.email && rawBody.email.trim()) || `${formattedPhone.replace(/\D/g, "") || "dispatch"}@lead.temptravel.in`,
+      customerName: rawName,
+      email: normalizedEmail,
       phone: formattedPhone,
-      pickupLocation: (rawBody.pickupLocation || rawBody.pickupLocations || "Pickup Location").trim(),
-      dropLocation: rawBody.dropLocation ? String(rawBody.dropLocation).trim() : null,
-      pickupDateTime: rawBody.pickupDateTime || new Date().toISOString(),
-      returnDateTime: rawBody.returnDateTime || null,
-      vehicleCategoryId: rawBody.vehicleCategoryId || "",
-      tripType: (rawBody.tripType || rawBody.serviceType || "Local Hourly Rental").trim(),
-      notes: rawBody.notes || rawBody.requirements || ""
+      pickupLocation: rawPickup,
+      dropLocation: typeof rawBody.dropLocation === "string" && rawBody.dropLocation.trim() ? rawBody.dropLocation.trim() : null,
+      pickupDateTime: rawBody.pickupDateTime ? String(rawBody.pickupDateTime) : new Date().toISOString(),
+      returnDateTime: rawBody.returnDateTime ? String(rawBody.returnDateTime) : null,
+      vehicleCategoryId: typeof rawBody.vehicleCategoryId === "string" ? rawBody.vehicleCategoryId.trim() : "",
+      tripType: rawTripType,
+      notes:
+        typeof rawBody.notes === "string" && rawBody.notes.trim()
+          ? rawBody.notes.trim()
+          : typeof rawBody.requirements === "string" && rawBody.requirements.trim()
+            ? rawBody.requirements.trim()
+            : null,
     };
 
     const result = rentalLeadSchema.safeParse(sanitizedBody);
-    const dataToSave = result.success ? result.data : sanitizedBody;
+    if (!result.success) {
+      return NextResponse.json(
+        {
+          error: "Validation failed. Please check required fields.",
+          fieldErrors: result.error.flatten().fieldErrors,
+        },
+        { status: 400 }
+      );
+    }
+    const dataToSave = result.data;
     const targetStatus = (rawBody.status === "CONVERTED" || rawBody.status === "WON") ? "WON" : (rawBody.status || "NEW");
 
     try {
@@ -258,6 +316,10 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
+    const isAdmin = await verifyAdmin(req);
+    if (!isAdmin) {
+      return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
+    }
     const body = await req.json();
     const { id, status, notes, tripType, serviceType } = body;
     if (!id) {
@@ -458,6 +520,10 @@ export const PATCH = PUT;
 
 export async function DELETE(req: NextRequest) {
   try {
+    const isAdmin = await verifyAdmin(req);
+    if (!isAdmin) {
+      return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
+    }
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     if (!id) {
