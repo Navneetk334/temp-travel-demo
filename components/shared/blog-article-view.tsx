@@ -320,8 +320,8 @@ export default function BlogArticleView({
           {(seoExtension?.relatedServices && seoExtension.relatedServices.length > 0
             ? DEFAULT_SERVICE_PAGES.filter((s) => seoExtension.relatedServices!.includes(s.slug))
             : DEFAULT_SERVICE_PAGES.filter((s) =>
-                ["corporate-transportation", "airport-transfers", "outstation-car-rentals", "domestic-tour-packages"].includes(s.slug)
-              )
+              ["corporate-transportation", "airport-transfers", "outstation-car-rentals", "domestic-tour-packages"].includes(s.slug)
+            )
           ).map((srv) => (
             <Link
               key={srv.slug}
