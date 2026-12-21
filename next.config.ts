@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   trailingSlash: false,
+  outputFileTracingIncludes: {
+    '/*': ['./prisma/temp-travel-staging-root.crt'],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
