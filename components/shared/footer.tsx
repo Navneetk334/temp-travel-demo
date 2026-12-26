@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { isToursEnabled } from "@/lib/feature-flags";
 import { usePathname } from "next/navigation";
 import { Car, MapPin, Phone, Mail, Award } from "lucide-react";
 import { trackConversionEvent } from "@/lib/analytics";
@@ -53,9 +54,11 @@ export default function Footer() {
             <li>
               <Link href="/locations" className="hover:text-accent transition-colors">Service Locations</Link>
             </li>
-            <li>
-              <Link href="/tours" className="hover:text-accent transition-colors">Tour Packages</Link>
-            </li>
+            {isToursEnabled && (
+              <li>
+                <Link href="/tours" className="hover:text-accent transition-colors">Tour Packages</Link>
+              </li>
+            )}
             <li>
               <Link href="/corporate-inquiry" className="hover:text-accent transition-colors">Corporate Inquiry</Link>
             </li>

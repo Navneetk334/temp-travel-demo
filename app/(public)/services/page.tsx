@@ -1,5 +1,6 @@
 import React from "react";
 import { getSEOMetadata } from "@/lib/seo";
+import { isToursEnabled } from "@/lib/feature-flags";
 import Breadcrumbs from "@/components/shared/breadcrumbs";
 import { JsonLd } from "@/components/shared/json-ld";
 import Link from "next/link";
@@ -200,7 +201,9 @@ export default function ServicesPage() {
 
         {/* Services Bento Grid */}
         <section className="py-20 px-4 sm:px-8 lg:px-12 xl:px-16 max-w-[1750px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-          {services.map((item) => {
+          {services
+            .filter((item) => isToursEnabled || !item.ctaLink.startsWith("/tours"))
+            .map((item) => {
             const Icon = item.icon;
 
             return (

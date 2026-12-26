@@ -6,6 +6,7 @@ import { DEFAULT_LOCATIONS, isLocationIndexable } from "@/lib/locations-data";
 import { getLocationBySlug, getMergedLocations } from "@/lib/locations-server";
 import { getMergedServicePages } from "@/lib/service-pages-server";
 import LocationLandingView from "@/components/shared/location-landing-view";
+import { isToursEnabled } from "@/lib/feature-flags";
 
 export const revalidate = 60;
 
@@ -64,9 +65,11 @@ export default async function LocationCityPage({ params }: PageProps) {
   const relatedLocations = allLocations.filter(
     (l) => l.published && l.coverageStatus !== "NOT_SERVED" && loc.relatedLocationSlugs.includes(l.slug)
   );
-  const relatedTours = allServices.filter(
-    (s) => s.published && s.routePrefix === "/tours" && loc.relatedTourSlugs.includes(s.slug)
-  );
+  const relatedTours = isToursEnabled
+    ? allServices.filter(
+        (s) => s.published && s.routePrefix === "/tours" && loc.relatedTourSlugs.includes(s.slug)
+      )
+    : [];
 
   return (
     <LocationLandingView

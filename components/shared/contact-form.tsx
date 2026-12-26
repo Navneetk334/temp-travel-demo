@@ -71,10 +71,23 @@ export default function ContactForm() {
 
       if (!response.ok) {
         if (data.error && typeof data.error === "object") {
-          const fieldErrors = Object.values(data.error).flat().join(", ");
-          throw new Error(fieldErrors || "Failed to submit inquiry.");
+          const formErrors = Array.isArray(data.error.formErrors) ? data.error.formErrors : [];
+          const fieldErrors =
+            data.error.fieldErrors && typeof data.error.fieldErrors === "object"
+              ? Object.values(data.error.fieldErrors).flatMap((v: unknown) =>
+                  Array.isArray(v) ? v.map(String) : [String(v)]
+                )
+              : Object.values(data.error).flatMap((v: unknown) =>
+                  Array.isArray(v)
+                    ? v.map(String)
+                    : v && typeof v === "object"
+                    ? Object.values(v).flat().map(String)
+                    : [String(v)]
+                );
+          const errorMessage = [...formErrors, ...fieldErrors].filter(Boolean).join(", ");
+          throw new Error(errorMessage || "Failed to submit inquiry.");
         }
-        throw new Error(data.error || "Failed to submit inquiry.");
+        throw new Error(typeof data.error === "string" ? data.error : "Failed to submit inquiry.");
       }
 
       setSuccess(true);

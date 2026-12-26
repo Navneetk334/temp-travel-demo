@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { isToursEnabled } from "@/lib/feature-flags";
 
 export default function Header() {
   const pathname = usePathname();
@@ -111,7 +112,13 @@ export default function Header() {
           aria-label="Mobile navigation"
           className="pointer-events-auto md:hidden absolute top-full mt-2 inset-x-4 bg-surface/95 backdrop-blur-xl border border-white/15 rounded-2xl p-4 shadow-2xl grid grid-cols-2 gap-2 text-xs font-bold uppercase tracking-wider text-foreground"
         >
-          {[...leftLinks, { name: "Locations", href: "/locations" }, { name: "Tours", href: "/tours" }, ...rightLinks, { name: "Corporate", href: "/corporate-inquiry" }].map((link) => (
+          {[
+            ...leftLinks,
+            { name: "Locations", href: "/locations" },
+            ...(isToursEnabled ? [{ name: "Tours", href: "/tours" }] : []),
+            ...rightLinks,
+            { name: "Corporate", href: "/corporate-inquiry" },
+          ].map((link) => (
             <Link
               key={link.href}
               href={link.href}

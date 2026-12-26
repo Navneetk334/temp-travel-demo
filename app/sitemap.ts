@@ -6,6 +6,7 @@ import { isLocationIndexable } from "@/lib/locations-data";
 import { getMergedLocations } from "@/lib/locations-server";
 import { getAllBlogSeoExtensions } from "@/lib/blog-seo-extensions";
 import { SITE_URL } from "@/lib/seo";
+import { isToursEnabled } from "@/lib/feature-flags";
 
 export const revalidate = 3600;
 
@@ -19,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/services", priority: 0.9, freq: "weekly" as const },
     { path: "/fleet", priority: 0.9, freq: "weekly" as const },
     { path: "/locations", priority: 0.9, freq: "weekly" as const },
-    { path: "/tours", priority: 0.8, freq: "weekly" as const },
+    ...(isToursEnabled ? [{ path: "/tours", priority: 0.8, freq: "weekly" as const }] : []),
     { path: "/blog", priority: 0.8, freq: "daily" as const },
     { path: "/gallery", priority: 0.7, freq: "weekly" as const },
     { path: "/contact", priority: 0.8, freq: "monthly" as const },
@@ -61,19 +62,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Published tour packages from DB
   let tourRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const tours = await prisma.tourPackage.findMany({
-      where: { status: "ACTIVE" },
-      select: { slug: true, updatedAt: true },
-    });
-    tourRoutes = tours.map((tour) => ({
-      url: `${baseUrl}/tours/${tour.slug}`,
-      lastModified: tour.updatedAt,
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    }));
-  } catch (error) {
-    console.error("Sitemap: Failed to load tours", error);
+  if (isToursEnabled) {
+    try {
+      const tours = await prisma.tourPackage.findMany({
+        where: { status: "ACTIVE" },
+        select: { slug: true, updatedAt: true },
+      });
+      tourRoutes = tours.map((tour) => ({
+        url: `${baseUrl}/tours/${tour.slug}`,
+        lastModified: tour.updatedAt,
+        changeFrequency: "weekly" as const,
+        priority: 0.7,
+      }));
+    } catch (error) {
+      console.error("Sitemap: Failed to load tours", error);
+    }
   }
 
   // Published blog posts from DB + fallback default posts (deduplicated, honoring noIndex & schedule)
@@ -120,7 +123,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const servicePages = await getMergedServicePages();
     serviceSeoRoutes = servicePages
-      .filter((p) => p.published && !p.noIndex)
+      .filter((p) => p.published && !p.noIndex && (isToursEnabled || p.routePrefix !== "/tours"))
       .map((p) => ({
         url: p.canonicalUrl || `${baseUrl}${p.routePrefix}/${p.slug}`,
         lastModified: new Date(),

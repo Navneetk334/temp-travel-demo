@@ -96,7 +96,7 @@ export default function Homepage() {
             category: `${v.categoryName || "Sedan"} • ${v.vehicleClass || "Executive"}`,
             seats: `${v.capacity} Passengers`,
             rate: v.perKmRate ? `₹${Number(v.perKmRate)}/km` : v.baseDailyRate ? `₹${Number(v.baseDailyRate)}/day` : "On Request",
-            img: v.imageUrl || "/images/hero-car.png"
+            img: v.imageUrl || "/images/hero-cover.png"
           })));
           setVehiclesLoading(false);
         }
@@ -150,9 +150,9 @@ export default function Homepage() {
                 if (!existing.isFeatured && v.isFeatured) {
                   uniqueModels.set(key, v);
                 } else if (
-                  (!existing.imageUrl || existing.imageUrl === "/images/hero-car.png") &&
+                  (!existing.imageUrl || existing.imageUrl === "/images/hero-cover.png") &&
                   v.imageUrl &&
-                  v.imageUrl !== "/images/hero-car.png"
+                  v.imageUrl !== "/images/hero-cover.png"
                 ) {
                   uniqueModels.set(key, v);
                 }
@@ -173,7 +173,7 @@ export default function Homepage() {
               category: `${v.categoryName || "Sedan"} • ${v.vehicleClass || "Executive"}`,
               seats: `${v.capacity} Passengers`,
               rate: v.perKmRate ? `₹${Number(v.perKmRate)}/km` : v.baseDailyRate ? `₹${Number(v.baseDailyRate)}/day` : "On Request",
-              img: v.imageUrl || "/images/hero-car.png"
+              img: v.imageUrl || "/images/hero-cover.png"
             })));
           }
         }
@@ -276,8 +276,9 @@ export default function Homepage() {
 
         {/* Hero Content */}
         <motion.div
-          initial={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
           className="relative z-10 w-full max-w-[1750px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 text-center space-y-6 mb-12"
         >
           {/* Floating Luxury Tag */}
@@ -316,8 +317,9 @@ export default function Homepage() {
 
         {/* Booking Widget Wrapper */}
         <motion.div
-          initial={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.08, ease: "easeOut" }}
           id="book-widget"
           className="relative z-10 w-full max-w-5xl mx-auto scroll-mt-24"
         >

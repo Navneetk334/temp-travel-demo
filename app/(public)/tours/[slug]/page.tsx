@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import { JsonLd } from "@/components/shared/json-ld";
 import Breadcrumbs from "@/components/shared/breadcrumbs";
 import { getSEOMetadata, SITE_URL } from "@/lib/seo";
+import { isToursEnabled } from "@/lib/feature-flags";
 import { Compass, CheckCircle2, XCircle, Calendar, ArrowRight, ShieldCheck } from "lucide-react";
 import { Metadata } from "next";
 
@@ -18,6 +19,9 @@ interface PageProps {
 
 // Dynamic SEO Metadata Generation
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  if (!isToursEnabled) {
+    return { robots: { index: false, follow: false } };
+  }
   const resolvedParams = await params;
   let tour = null;
   try {
@@ -39,6 +43,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function TourDetailsPage({ params }: PageProps) {
+  if (!isToursEnabled) {
+    notFound();
+  }
   const resolvedParams = await params;
   let tour: any = null;
   try {

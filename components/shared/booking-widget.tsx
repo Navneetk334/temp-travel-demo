@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { trackConversionEvent } from "@/lib/analytics";
+import { isToursEnabled } from "@/lib/feature-flags";
 import {
   Building2,
   Clock,
@@ -552,7 +553,7 @@ export default function BookingWidget() {
       try {
         const [catsRes, toursRes, modelsRes, fleetRes] = await Promise.all([
           fetch("/api/fleet/categories"),
-          fetch("/api/tours"),
+          isToursEnabled ? fetch("/api/tours") : Promise.resolve(null),
           fetch("/api/fleet/models"),
           fetch("/api/fleet?minimal=true")
         ]);
@@ -562,7 +563,7 @@ export default function BookingWidget() {
           setCategories(catsData);
         }
 
-        if (toursRes.ok) {
+        if (toursRes && toursRes.ok) {
           const toursData = await toursRes.json();
           setTours(toursData);
         }
@@ -1061,7 +1062,7 @@ function normalizeVehicleClass(cls?: string): string {
           setActiveTab("local");
         } else if (tabParam === "outstation") {
           setActiveTab("outstation");
-        } else if (tabParam === "tours") {
+        } else if (tabParam === "tours" && isToursEnabled) {
           setActiveTab("tours");
         }
       };

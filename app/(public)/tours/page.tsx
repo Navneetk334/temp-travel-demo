@@ -2,8 +2,10 @@ export const revalidate = 60;
 
 import React from "react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { getSEOMetadata } from "@/lib/seo";
+import { isToursEnabled } from "@/lib/feature-flags";
 import Breadcrumbs from "@/components/shared/breadcrumbs";
 import { Compass, Calendar, ArrowRight, Search } from "lucide-react";
 
@@ -27,6 +29,10 @@ interface PageProps {
 }
 
 export default async function ToursPage({ searchParams }: PageProps) {
+  if (!isToursEnabled) {
+    notFound();
+  }
+
   // Resolve search parameters in Next.js 15
   const resolvedParams = await searchParams;
   const search = resolvedParams.search || "";
