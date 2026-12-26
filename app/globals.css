@@ -197,6 +197,37 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover {
 }
 
 /* ------------------------------------- */
+/* HERO ENTRANCE ANIMATION               */
+/* ------------------------------------- */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-enter {
+  animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-enter-delayed {
+  animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter,
+  .hero-enter-delayed {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------- */
 /* CLEAN DOCUMENT PRINT STYLES           */
 /* ------------------------------------- */
 @media print {

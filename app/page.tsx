@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import BookingWidget from "@/components/shared/booking-widget";
 import { JsonLd } from "@/components/shared/json-ld";
 import Header from "@/components/shared/header";
@@ -275,11 +274,8 @@ export default function Homepage() {
         </div>
 
         {/* Hero Content */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-          className="relative z-10 w-full max-w-[1750px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 text-center space-y-6 mb-12"
+        <div
+          className="hero-enter relative z-10 w-full max-w-[1750px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 text-center space-y-6 mb-12"
         >
           {/* Floating Luxury Tag */}
           <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-full text-amber-400 text-xs font-extrabold uppercase tracking-widest backdrop-blur-md shadow-lg shadow-amber-500/5">
@@ -313,18 +309,15 @@ export default function Homepage() {
               <span>Pan-India Metropolitan Coverage</span>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Booking Widget Wrapper */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.08, ease: "easeOut" }}
+        <div
           id="book-widget"
-          className="relative z-10 w-full max-w-5xl mx-auto scroll-mt-24"
+          className="hero-enter-delayed relative z-10 w-full max-w-5xl mx-auto scroll-mt-24"
         >
           <BookingWidget />
-        </motion.div>
+        </div>
       </section>
 
       {/* Floating High-Contrast Stats Banner */}
