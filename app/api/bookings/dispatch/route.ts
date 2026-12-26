@@ -101,9 +101,19 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const baseBookingNumber = (bookingRef && String(bookingRef).trim()) || `TT-${Date.now().toString().slice(-6)}`;
+    let uniqueBookingNumber = baseBookingNumber;
+    const existingBookingRef = await prisma.booking.findUnique({
+      where: { bookingNumber: baseBookingNumber },
+      select: { id: true },
+    });
+    if (existingBookingRef) {
+      uniqueBookingNumber = `${baseBookingNumber}-${Date.now().toString().slice(-4)}`;
+    }
+
     const booking = await prisma.booking.create({
       data: {
-        bookingNumber: bookingRef || `TT-${Date.now().toString().slice(-6)}`,
+        bookingNumber: uniqueBookingNumber,
         customerId: user.id,
         vehicleId: vehicleId || null,
         vehicleCategoryId: vehicleCategoryId,

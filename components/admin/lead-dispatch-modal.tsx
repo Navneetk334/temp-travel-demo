@@ -240,10 +240,36 @@ export default function LeadDispatchModal({
   // Extract lead vehicle specs
   const leadVehReq = useMemo(() => extractLeadVehicleRequirements(lead), [lead]);
 
-  // Busy vehicles and chauffeurs tracking from live active bookings
+  // Extract calendar date key (YYYY-MM-DD in IST) so availability is checked per duty date
+  const toIstDateKey = (value: string | Date | null | undefined): string => {
+    if (!value) return "";
+    if (typeof value === "string") {
+      const isoPrefix = value.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (isoPrefix && !value.includes("Z") && !value.includes("+")) {
+        return isoPrefix[1];
+      }
+    }
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return "";
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(d);
+  };
+
+  const targetDutyDateKey = useMemo(
+    () => toIstDateKey(dispatchForm.pickupDateTime),
+    [dispatchForm.pickupDateTime]
+  );
+
+  // Busy vehicles and chauffeurs tracking scoped to the selected duty date
   const busyVehiclesMap = useMemo(() => {
     const map = new Map<string, { bookingNumber: string; status: string; customerName: string }>();
+    if (!targetDutyDateKey) return map;
     activeBookings.forEach((b: any) => {
+      if (toIstDateKey(b.pickupDateTime) !== targetDutyDateKey) return;
       const info = {
         bookingNumber: b.bookingNumber,
         status: b.status,
@@ -254,22 +280,35 @@ export default function LeadDispatchModal({
       if (b.vehicle?.registrationNumber) map.set(b.vehicle.registrationNumber.toUpperCase(), info);
     });
     return map;
-  }, [activeBookings]);
+  }, [activeBookings, targetDutyDateKey]);
 
   const busyDriversMap = useMemo(() => {
     const map = new Map<string, { bookingNumber: string; vehicleReg: string }>();
+    if (!targetDutyDateKey) return map;
     activeBookings.forEach((b: any) => {
+      if (toIstDateKey(b.pickupDateTime) !== targetDutyDateKey) return;
       const info = {
         bookingNumber: b.bookingNumber,
         vehicleReg: b.vehicle?.registrationNumber || "Fleet Car"
       };
+      const assignedMatch = typeof b.notes === "string"
+        ? b.notes.match(/\[AssignedDriver:\s*([^|\]]+)\|([^|\]]*)\|?([^\]]*)\]/)
+        : null;
+      if (assignedMatch) {
+        const [, drvName, drvPhone, drvId] = assignedMatch;
+        if (drvId?.trim()) map.set(drvId.trim(), info);
+        const phoneClean = (drvPhone || "").replace(/\D/g, "").slice(-10);
+        if (phoneClean) map.set(phoneClean, info);
+        if (drvName?.trim()) map.set(drvName.trim().toLowerCase(), info);
+        return;
+      }
       if (b.vehicle?.driver?.id) map.set(b.vehicle.driver.id, info);
       if (b.driverId) map.set(b.driverId, info);
       if (b.vehicle?.driver?.phone) map.set(b.vehicle.driver.phone.replace(/\D/g, "").slice(-10), info);
       if (b.vehicle?.driver?.name) map.set(b.vehicle.driver.name.trim().toLowerCase(), info);
     });
     return map;
-  }, [activeBookings]);
+  }, [activeBookings, targetDutyDateKey]);
 
   const getVehicleBusy = (veh: any) => {
     if (!veh) return null;
@@ -465,17 +504,6 @@ export default function LeadDispatchModal({
     const assignedVeh = availableVehicles.find(v => v.id === dispatchForm.vehicleId) || filteredVehicles.find(v => !getVehicleBusy(v)) || availableVehicles[0];
     const assignedDrv = availableDrivers.find(d => d.id === dispatchForm.driverId) || availableDrivers.find(d => !getDriverBusy(d)) || availableDrivers[0];
 
-    if (assignedVeh && getVehicleBusy(assignedVeh)) {
-      const busy = getVehicleBusy(assignedVeh);
-      alert(`Vehicle ${assignedVeh.registrationNumber} is already on active duty for ride #${busy?.bookingNumber}. Please select an available vehicle.`);
-      return;
-    }
-    if (assignedDrv && getDriverBusy(assignedDrv)) {
-      const busy = getDriverBusy(assignedDrv);
-      alert(`Chauffeur ${assignedDrv.name} is already assigned to ride #${busy?.bookingNumber}. Please select an available chauffeur.`);
-      return;
-    }
-
     setIsSubmitting(true);
     const finalBookingRef = lead.bookingRef || lead.bookingNumber || (lead.id ? `TT-${lead.id.slice(-6).toUpperCase()}` : `TT-${Date.now().toString().slice(-6)}`);
     const finalTripType = dispatchForm.tripType || lead.serviceType || lead.tripType || "Pickup & Drop";
@@ -607,8 +635,9 @@ export default function LeadDispatchModal({
       console.error(e);
     }
 
+    let persistedBookingRef = finalBookingRef;
     try {
-      await fetch(`/api/bookings/dispatch`, {
+      const dispatchRes = await fetch(`/api/bookings/dispatch`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
@@ -629,15 +658,26 @@ export default function LeadDispatchModal({
           bookingRef: finalBookingRef
         }),
       });
-    } catch (e) {
+      if (!dispatchRes.ok) {
+        const errBody = await dispatchRes.json().catch(() => ({}));
+        throw new Error(errBody.error || "Failed to save dispatch booking.");
+      }
+      const createdBooking = await dispatchRes.json().catch(() => null);
+      if (createdBooking?.bookingNumber) {
+        persistedBookingRef = createdBooking.bookingNumber;
+      }
+    } catch (e: any) {
       console.error("Backend dispatch error:", e);
+      setIsSubmitting(false);
+      alert(e?.message || "Failed to dispatch booking. Please try again.");
+      return;
     }
 
-    if (onSuccess) onSuccess(dispatchedBooking);
+    if (onSuccess) onSuccess({ ...dispatchedBooking, bookingNumber: persistedBookingRef });
 
     setIsSubmitting(false);
     setDispatchedSuccess({
-      bookingRef: finalBookingRef,
+      bookingRef: persistedBookingRef,
       lead: lead,
       tripType: finalTripType,
       vehicle: assignedVeh,
@@ -939,12 +979,12 @@ export default function LeadDispatchModal({
                         </optgroup>
                       )}
                       {filteredVehicles.filter(v => getVehicleBusy(v)).length > 0 && (
-                        <optgroup label="Currently Assigned / On Duty (Disabled)">
+                        <optgroup label="Has Active Duty on Selected Date">
                           {filteredVehicles.filter(v => getVehicleBusy(v)).map((veh) => {
                             const busy = getVehicleBusy(veh);
                             return (
-                              <option key={veh.id} value={veh.id} disabled className="bg-slate-950 text-slate-500">
-                                ⛔ [ON DUTY - Ride #{busy?.bookingNumber}] {veh.make} {veh.model} ({veh.registrationNumber})
+                              <option key={veh.id} value={veh.id} className="bg-slate-950 text-amber-300">
+                                ⚠ [ON DUTY THIS DATE - Ride #{busy?.bookingNumber}] {veh.make} {veh.model} ({veh.registrationNumber})
                               </option>
                             );
                           })}
@@ -979,12 +1019,12 @@ export default function LeadDispatchModal({
                         </optgroup>
                       )}
                       {availableDrivers.filter(d => getDriverBusy(d)).length > 0 && (
-                        <optgroup label="Currently Assigned / On Duty (Disabled)">
+                        <optgroup label="Has Active Duty on Selected Date">
                           {availableDrivers.filter(d => getDriverBusy(d)).map((drv) => {
                             const busy = getDriverBusy(drv);
                             return (
-                              <option key={drv.id} value={drv.id} disabled className="bg-slate-950 text-slate-500">
-                                ⛔ [ON DUTY - Car {busy?.vehicleReg} • Ride #{busy?.bookingNumber}] {drv.name}
+                              <option key={drv.id} value={drv.id} className="bg-slate-950 text-amber-300">
+                                ⚠ [ON DUTY THIS DATE - Car {busy?.vehicleReg} • Ride #{busy?.bookingNumber}] {drv.name}
                               </option>
                             );
                           })}
