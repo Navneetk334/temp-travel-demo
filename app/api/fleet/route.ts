@@ -62,6 +62,7 @@ export async function GET(req: NextRequest) {
         model: v.model,
         registrationNumber: v.registrationNumber,
         capacity: v.capacity || 4,
+        categoryId: v.categoryId,
         categoryName: catName,
         vehicleClass: clsName,
         subCategory: clsName,
