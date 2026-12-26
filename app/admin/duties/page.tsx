@@ -383,6 +383,13 @@ export default function AdminDutiesPage() {
     handoverDate: "",
     handoverTime: "",
     officeRemarks: "",
+    officeTripType: "",
+    ratePerHr: "",
+    ratePerKm: "",
+    dayAllowance: "",
+    nightAllowance: "",
+    outstationDayAllowance: "",
+    outstationNightAllowance: "",
     usageTracks: [],
     slipImageUrl: "",
     slipImageName: "",
@@ -615,6 +622,13 @@ export default function AdminDutiesPage() {
       handoverDate: duty.handoverDate,
       handoverTime: duty.handoverTime,
       officeRemarks: duty.officeRemarks,
+      officeTripType: duty.officeTripType || "",
+      ratePerHr: duty.ratePerHr || "",
+      ratePerKm: duty.ratePerKm || "",
+      dayAllowance: duty.dayAllowance || "",
+      nightAllowance: duty.nightAllowance || "",
+      outstationDayAllowance: duty.outstationDayAllowance || "",
+      outstationNightAllowance: duty.outstationNightAllowance || "",
       usageTracks: duty.usageTracks || [],
       slipImageUrl: duty.slipImageUrl && !duty.slipImageUrl.includes("hero-bg") ? duty.slipImageUrl : "",
       slipImageName: duty.slipImageName || "",
@@ -2147,7 +2161,7 @@ export default function AdminDutiesPage() {
                 <div className="space-y-3 bg-background/60 p-4 rounded-2xl border border-border">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2 border-b border-border pb-2">
                     <ShieldCheck className="w-4 h-4 text-amber-400" />
-                    <span>5. Office Use Only Section</span>
+                    <span>5. For Office Use Only</span>
                   </h3>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2218,6 +2232,86 @@ export default function AdminDutiesPage() {
                         className="w-full bg-surface border border-border rounded-lg p-2 text-slate-100 focus:border-accent"
                       />
                     </div>
+                  </div>
+
+                  {/* Billing & Allowance Details (For Office Use) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-border/60">
+                    <div>
+                      <label className="block text-slate-400 font-bold mb-1">Trip Type</label>
+                      <select
+                        value={formData.officeTripType || ""}
+                        onChange={(e) => setFormData({ ...formData, officeTripType: e.target.value })}
+                        className="w-full bg-surface border border-border rounded-lg p-2 text-slate-100 focus:border-accent cursor-pointer"
+                      >
+                        <option value="">- Select Trip Type -</option>
+                        {[
+                          "4HR/40KM",
+                          "8HR/80KM",
+                          "5HR/55KM",
+                          "250KM/DAY",
+                          "300KM/DAY",
+                          "2HR/20KM",
+                          "2HR/30KM",
+                          "6HR/60KM",
+                          "6HR/70KM",
+                          "9HR/90KM",
+                          "9HR/100KM",
+                          "10HR/100KM",
+                          "12HR/120KM",
+                          "14HR/140KM",
+                          "16HR/160KM",
+                        ].map((opt) => (
+                          <option key={opt} value={opt} className="bg-surface">
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-slate-400 font-bold mb-1">Rate/Hr</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 250"
+                        value={formData.ratePerHr || ""}
+                        onChange={(e) => setFormData({ ...formData, ratePerHr: e.target.value })}
+                        className="w-full bg-surface border border-border rounded-lg p-2 text-slate-100 font-mono focus:border-accent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-slate-400 font-bold mb-1">Rate/Km</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 18"
+                        value={formData.ratePerKm || ""}
+                        onChange={(e) => setFormData({ ...formData, ratePerKm: e.target.value })}
+                        className="w-full bg-surface border border-border rounded-lg p-2 text-slate-100 font-mono focus:border-accent"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {[
+                      { key: "dayAllowance", label: "Day Allowance" },
+                      { key: "nightAllowance", label: "Night Allowance" },
+                      { key: "outstationDayAllowance", label: "Outstation Day Allowance" },
+                      { key: "outstationNightAllowance", label: "Outstation Night Allowance" },
+                    ].map(({ key, label }) => (
+                      <div key={key}>
+                        <label className="block text-slate-400 font-bold mb-1">{label}</label>
+                        <select
+                          value={(formData as any)[key] || ""}
+                          onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
+                          className="w-full bg-surface border border-border rounded-lg p-2 text-slate-100 focus:border-accent cursor-pointer"
+                        >
+                          <option value="">- Select -</option>
+                          {["200", "250", "300", "350", "400", "450", "500"].map((amt) => (
+                            <option key={amt} value={amt} className="bg-surface">
+                              ₹{amt}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
@@ -2418,12 +2512,21 @@ export default function AdminDutiesPage() {
 
                 {/* Office Use Section */}
                 <div className="border-t-2 border-dashed border-slate-400 pt-3 text-[11px] space-y-2">
-                  <span className="font-bold text-slate-800 uppercase tracking-wide block">OFFICE USE ONLY</span>
+                  <span className="font-bold text-slate-800 uppercase tracking-wide block">FOR OFFICE USE ONLY</span>
                   <div className="grid grid-cols-4 gap-2 text-slate-700">
                     <div><span className="font-bold">To:</span> {viewingDuty.officeTo}</div>
                     <div><span className="font-bold">Booked By:</span> {viewingDuty.bookedBy}</div>
                     <div><span className="font-bold">For:</span> {viewingDuty.officeFor}</div>
                     <div><span className="font-bold">Handover:</span> {viewingDuty.handoverPerson}</div>
+                  </div>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 text-slate-700 pt-1">
+                    <div><span className="font-bold">Trip Type:</span> {viewingDuty.officeTripType || "-"}</div>
+                    <div><span className="font-bold">Rate/Hr:</span> {viewingDuty.ratePerHr ? `₹${viewingDuty.ratePerHr}` : "-"}</div>
+                    <div><span className="font-bold">Rate/Km:</span> {viewingDuty.ratePerKm ? `₹${viewingDuty.ratePerKm}` : "-"}</div>
+                    <div><span className="font-bold">Day Allowance:</span> {viewingDuty.dayAllowance ? `₹${viewingDuty.dayAllowance}` : "-"}</div>
+                    <div><span className="font-bold">Night Allowance:</span> {viewingDuty.nightAllowance ? `₹${viewingDuty.nightAllowance}` : "-"}</div>
+                    <div><span className="font-bold">Outstation Day:</span> {viewingDuty.outstationDayAllowance ? `₹${viewingDuty.outstationDayAllowance}` : "-"}</div>
+                    <div><span className="font-bold">Outstation Night:</span> {viewingDuty.outstationNightAllowance ? `₹${viewingDuty.outstationNightAllowance}` : "-"}</div>
                   </div>
                 </div>
 

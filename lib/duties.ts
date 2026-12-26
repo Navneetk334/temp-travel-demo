@@ -54,6 +54,13 @@ export interface DutySlipRecord {
   handoverDate: string;
   handoverTime: string;
   officeRemarks: string;
+  officeTripType?: string;
+  ratePerHr?: string;
+  ratePerKm?: string;
+  dayAllowance?: string;
+  nightAllowance?: string;
+  outstationDayAllowance?: string;
+  outstationNightAllowance?: string;
 
   // Car Usage Track Sheet (multi-leg)
   usageTracks: Array<{ id: string; from: string; to: string; details?: string }>;
