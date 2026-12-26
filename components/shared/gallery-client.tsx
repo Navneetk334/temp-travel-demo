@@ -84,29 +84,38 @@ export default function GalleryClient({ initialItems = [] }: { initialItems?: Ga
   }, []);
 
   // Fetch active gallery items from backend API
-  const fetchGallery = async (category: string) => {
-    setLoading(true);
+  const fetchGallery = async (category: string, background = false) => {
+    if (!background) {
+      setLoading(true);
+    }
     setError(false);
     try {
-      const res = await fetch(`/api/gallery?category=${encodeURIComponent(category)}&sortBy=featured&limit=50`);
+      const res = await fetch(`/api/gallery?category=${encodeURIComponent(category)}&sortBy=featured&limit=24`);
       if (!res.ok) throw new Error("API request failed");
       const data = await res.json();
       setItems(data.media || []);
-      targetScrollRef.current = 0;
-      currentScrollRef.current = 0;
-      velocityRef.current = 0;
-      setActiveCardIndex(0);
+      if (!background) {
+        targetScrollRef.current = 0;
+        currentScrollRef.current = 0;
+        velocityRef.current = 0;
+        setActiveCardIndex(0);
+      }
     } catch (err) {
       console.error("Fetch gallery error:", err);
-      setError(true);
+      if (!background) {
+        setError(true);
+      }
     } finally {
-      setLoading(false);
+      if (!background) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
     if (isInitialMountRef.current && initialItems.length > 0 && activeCategory === "all") {
       isInitialMountRef.current = false;
+      fetchGallery("all", true);
       return;
     }
     isInitialMountRef.current = false;

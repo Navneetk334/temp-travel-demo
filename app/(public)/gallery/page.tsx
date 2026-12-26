@@ -10,9 +10,16 @@ export const revalidate = 60;
 async function getInitialGallery(): Promise<GalleryItem[]> {
   try {
     const media = await prisma.gallery.findMany({
-      where: { isActive: true },
+      where: {
+        isActive: true,
+        NOT: {
+          imageUrl: {
+            startsWith: "data:",
+          },
+        },
+      },
       orderBy: [{ isFeatured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
-      take: 50,
+      take: 12,
     });
 
     return media.map((m) => ({
