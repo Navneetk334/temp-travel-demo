@@ -25,6 +25,7 @@ import {
   Clock,
   Briefcase,
   MapPin,
+  Map,
   FileText,
   Loader2,
   Sparkles
@@ -104,6 +105,7 @@ export default function AdminLayout({
     { name: "Outstation Leads", href: "/admin/outstation-leads", icon: Compass },
     { name: "Corporate Inquiry Leads", href: "/admin/corporate-inquiry-leads", icon: Briefcase },
     { name: "Tour Package Leads", href: "/admin/tour-leads", icon: MapPin },
+    { name: "Tour Management", href: "/admin/tours", icon: Map },
     { name: "Contact Leads", href: "/admin/contact-leads", icon: Mail },
     { name: "Duties", href: "/admin/duties", icon: FileText },
     { name: "Payments & Cash Ledger", href: "/admin/payments", icon: CreditCard },
